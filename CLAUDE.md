@@ -7,9 +7,10 @@ Guía para Claude Code (claude.ai/code) al trabajar en este repositorio.
 MiTienda es una app web de inventario, pedidos y envíos con un asistente de IA que responde preguntas sobre esos datos.
 
 - `backend/`: API con Python 3.14 y FastAPI. Base de datos SQLite por ahora.
-- `frontend/`: Angular (CLI 21), sin zone.js, con pruebas en Vitest. Las seis pestañas están construidas (Inventario, Pedidos, Envíos, Proveedores, Sucursales y Asistente); Envíos y Asistente ya tienen sus endpoints.
+- `frontend/`: Angular (CLI 21), sin zone.js, con pruebas en Vitest. Las siete pestañas están construidas (Inventario, Pedidos, Envíos, Proveedores, Sucursales, Personal y Asistente); Envíos y Asistente ya tienen sus endpoints.
 - Proveedores: lista de proveedores de productos (nombre, teléfono y productos que surte), con `/api/proveedores` y la tabla `proveedor_productos`. No es el proveedor de envíos del MCP (`proveedor_envios.py`). El Asistente puede buscarlos con `buscar_proveedores`, sin teléfono.
 - Sucursales: nombre, teléfono, encargado, horario y productos que vende (`/api/sucursales`, tabla `sucursal_productos`). El Asistente las busca con `buscar_sucursales`, sin teléfono.
+- Personal: nombre, edad (14 a 100), puesto y antigüedad en años (0 a 80) (`/api/personal`, tabla `personal`). El Asistente lo busca con `buscar_personal`, sin edad.
 - Asistente: modelo local Gemma 4 E4B (`gemma-4-E4B-it-Q4_K_M`) servido por llama.cpp **en otro PC de la red local**, con API compatible con OpenAI.
 - Envíos: los gestiona un MCP propio de paquetería simulada (`http://127.0.0.1:4500/mcp`); el backend lo consulta con `httpx`.
 - Uso personal en un solo equipo: sin login, y la app solo escucha en `localhost`.
@@ -85,7 +86,7 @@ llama-server -m <ruta-al-modelo.gguf> --host 0.0.0.0 --port 8080 --jinja
 
 - Tipos en todas las funciones, con sintaxis moderna (`str | None`, `list[int]`).
 - Modelos Pydantic separados para entrada y salida; declara el tipo de respuesta de cada endpoint.
-- Un `APIRouter` por área (inventario, pedidos, envíos, proveedores, sucursales, asistente). Los endpoints quedan delgados: validan, llaman a una función y responden.
+- Un `APIRouter` por área (inventario, pedidos, envíos, proveedores, sucursales, personal, asistente). Los endpoints quedan delgados: validan, llaman a una función y responden.
 - `def` para endpoints que usan `sqlite3`, que es bloqueante; `async def` solo para E/S asíncrona, como la llamada al modelo con `httpx`.
 - Conexión a la base y configuración mediante `Depends`, para poder reemplazarlas en las pruebas. Cada prueba usa una base temporal.
 - SQL siempre con parámetros (`?`), nunca con f-strings. Activa `PRAGMA foreign_keys = ON` en cada conexión.

@@ -1,0 +1,87 @@
+<form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+  <div class="campo">
+    <label for="nombre">Nombre</label>
+    <input
+      id="nombre"
+      type="text"
+      autocomplete="off"
+      formControlName="nombre"
+      aria-describedby="error-nombre"
+      [attr.aria-invalid]="invalido('nombre')"
+    />
+    <span id="error-nombre" class="error">
+      @if (invalido('nombre')) {
+        Escribe un nombre de hasta 200 caracteres.
+      }
+    </span>
+  </div>
+
+  <div class="fila">
+    <div class="campo">
+      <label for="puesto">Puesto</label>
+      <input
+        id="puesto"
+        type="text"
+        autocomplete="off"
+        formControlName="puesto"
+        aria-describedby="error-puesto"
+        [attr.aria-invalid]="invalido('puesto')"
+      />
+      <span id="error-puesto" class="error">
+        @if (invalido('puesto')) {
+          Escribe el puesto, de hasta 120 caracteres.
+        }
+      </span>
+    </div>
+    <div class="campo">
+      <label for="edad">Edad</label>
+      <input
+        id="edad"
+        type="number"
+        inputmode="numeric"
+        min="14"
+        max="100"
+        formControlName="edad"
+        aria-describedby="ayuda-edad error-edad"
+        [attr.aria-invalid]="invalido('edad')"
+      />
+      <span id="ayuda-edad" class="ayuda">Entre 14 y 100 años.</span>
+      <span id="error-edad" class="error">
+        @if (invalido('edad')) {
+          Revisa la edad: debe estar entre 14 y 100.
+        }
+      </span>
+    </div>
+  </div>
+
+  <div class="campo">
+    <label for="antiguedad">Antigüedad (años en la tienda)</label>
+    <input
+      id="antiguedad"
+      type="number"
+      inputmode="numeric"
+      min="0"
+      max="80"
+      formControlName="antiguedad"
+      aria-describedby="ayuda-antiguedad error-antiguedad"
+      [attr.aria-invalid]="invalido('antiguedad')"
+    />
+    <span id="ayuda-antiguedad" class="ayuda">Un número entero, de 0 a 80.</span>
+    <span id="error-antiguedad" class="error">
+      @if (invalido('antiguedad')) {
+        Revisa la antigüedad: debe estar entre 0 y 80 años.
+      }
+    </span>
+  </div>
+
+  @if (error(); as texto) {
+    <p class="error" role="alert">{{ texto }}</p>
+  }
+
+  <div class="acciones">
+    <button type="button" class="boton" (click)="cerrado.emit()">Cancelar</button>
+    <button type="submit" class="boton principal" [attr.aria-disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

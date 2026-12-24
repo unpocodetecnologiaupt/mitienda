@@ -19,7 +19,15 @@ describe('App', () => {
       Array.from(raiz.querySelectorAll('nav a')).map((a: Element): string | null =>
         a.getAttribute('href'),
       ),
-    ).toEqual(['/inventario', '/pedidos', '/envios', '/proveedores', '/sucursales', '/asistente']);
+    ).toEqual([
+      '/inventario',
+      '/pedidos',
+      '/envios',
+      '/proveedores',
+      '/sucursales',
+      '/personal',
+      '/asistente',
+    ]);
     expect(raiz.querySelector('nav a')?.textContent).toContain('Inventario');
     expect(raiz.querySelector('.contador')).toBeNull();
 

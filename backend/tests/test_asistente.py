@@ -288,3 +288,22 @@ def test_la_conexion_del_asistente_no_puede_escribir(
         pytest.raises(sqlite3.OperationalError, match="readonly"),
     ):
         conexion.execute("DELETE FROM envio_lineas")
+
+
+def test_busca_personal_sin_edad_ni_datos_de_contacto(
+    cliente: TestClient, modelo: ModeloSimulado
+) -> None:
+    cliente.post(
+        "/api/personal",
+        json={"nombre": "Ana López", "edad": 34, "puesto": "Cajera", "antiguedad": 5},
+    )
+    modelo.respuestas = [
+        llamada("buscar_personal", '{"busqueda": "cajera"}'),
+        texto("Ok."),
+    ]
+    cuerpo = preguntar(cliente).json()
+    assert cuerpo["consultas"] == ["Personal: 1 resultado"]
+    assert resultado_de_herramienta(modelo)["resultados"] == [
+        {"nombre": "Ana López", "puesto": "Cajera", "antiguedad_anios": 5}
+    ]
+    assert "34" not in modelo.pedidos[-1]["messages"][-1]["content"]

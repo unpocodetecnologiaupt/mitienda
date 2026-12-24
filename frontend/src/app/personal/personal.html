@@ -1,0 +1,128 @@
+<header class="cabecera">
+  <div>
+    <h1>Personal</h1>
+    @if (estado() === 'listo') {
+      <p class="resumen">
+        {{ personal().length }} {{ personal().length === 1 ? 'persona' : 'personas' }}
+      </p>
+    }
+  </div>
+  @if (estado() === 'listo') {
+    <button type="button" class="boton principal" (click)="abrir({ tipo: 'crear' })">
+      Nueva persona
+    </button>
+  }
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="solo-lector" role="status">Cargando personal…</p>
+    <ul class="personal esqueleto" aria-hidden="true">
+      @for (hueco of huecos; track hueco) {
+        <li class="vidrio"></li>
+      }
+    </ul>
+  }
+  @case ('error') {
+    <div class="mensaje" role="alert">
+      <h2>No se pudo cargar el personal</h2>
+      <p>{{ errorCarga() }}</p>
+      <button type="button" class="boton" (click)="cargar()">Reintentar</button>
+    </div>
+  }
+  @case ('listo') {
+    @if (personal().length === 0) {
+      <div class="mensaje">
+        <h2>Todavía no hay personal registrado</h2>
+        <p>Registra a la primera persona con el botón «Nueva persona».</p>
+      </div>
+    } @else {
+      <ul class="personal">
+        @for (persona of personal(); track persona.id) {
+          <li class="vidrio tarjeta">
+            <h2>{{ persona.nombre }}</h2>
+            <p>
+              <span class="ayuda">Puesto:</span> {{ persona.puesto }}
+            </p>
+            <p>
+              <span class="ayuda">Edad:</span> {{ persona.edad }}
+            </p>
+            <p>
+              <span class="ayuda">Antigüedad:</span>
+              {{ persona.antiguedad }} {{ persona.antiguedad === 1 ? 'año' : 'años' }}
+            </p>
+            <div class="acciones">
+              <button type="button" class="boton" (click)="abrir({ tipo: 'editar', persona })">
+                Editar<span class="solo-lector"> a {{ persona.nombre }}</span>
+              </button>
+              <button type="button" class="boton peligro" (click)="abrir({ tipo: 'borrar', persona })">
+                Borrar<span class="solo-lector"> a {{ persona.nombre }}</span>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+}
+
+<div class="aviso" aria-live="polite">
+  @if (aviso(); as actual) {
+    <div class="vidrio fuerte" [class.fallo]="actual.esError">
+      @if (actual.esError) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+        </svg>
+      }
+      <p>{{ actual.texto }}</p>
+      <button type="button" class="boton" (click)="aviso.set(null)">Cerrar</button>
+    </div>
+  }
+</div>
+
+@if (dialogo(); as abierto) {
+  @switch (abierto.tipo) {
+    @case ('crear') {
+      <app-dialogo titulo="Nueva persona" (cerrado)="cerrarDialogo()">
+        <app-formulario-persona
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="crear($event)"
+          (cerrado)="cerrarDialogo()"
+        />
+      </app-dialogo>
+    }
+    @case ('editar') {
+      <app-dialogo titulo="Editar persona" (cerrado)="cerrarDialogo()">
+        <app-formulario-persona
+          [persona]="abierto.persona"
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="editar(abierto.persona.id, $event)"
+          (cerrado)="cerrarDialogo()"
+        />
+      </app-dialogo>
+    }
+    @case ('borrar') {
+      <app-dialogo [titulo]="'Borrar a ' + abierto.persona.nombre" (cerrado)="cerrarDialogo()">
+        <div class="formulario">
+          <p>Se borra el registro de esta persona. No afecta a otras pestañas.</p>
+          @if (errorDialogo(); as texto) {
+            <p class="error" role="alert">{{ texto }}</p>
+          }
+          <div class="acciones">
+            <button type="button" class="boton" (click)="cerrarDialogo()">Cancelar</button>
+            <button
+              type="button"
+              class="boton peligro"
+              [attr.aria-disabled]="guardando()"
+              (click)="borrar(abierto.persona)"
+            >
+              {{ guardando() ? 'Borrando…' : 'Borrar' }}
+            </button>
+          </div>
+        </div>
+      </app-dialogo>
+    }
+  }
+}
