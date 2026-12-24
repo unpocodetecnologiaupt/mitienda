@@ -31,6 +31,12 @@ export const routes: Routes = [
       (await import('./sucursales/sucursales')).Sucursales,
   },
   {
+    path: 'personal',
+    title: 'Personal | MiTienda',
+    loadComponent: async (): Promise<Type<unknown>> =>
+      (await import('./personal/personal')).Personal,
+  },
+  {
     path: 'asistente',
     title: 'Asistente | MiTienda',
     loadComponent: async (): Promise<Type<unknown>> =>

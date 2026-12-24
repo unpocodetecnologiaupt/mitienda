@@ -76,19 +76,7 @@
   }
 }
 
-<div class="aviso" aria-live="polite">
-  @if (aviso(); as actual) {
-    <div class="vidrio fuerte" [class.fallo]="actual.esError">
-      @if (actual.esError) {
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
-        </svg>
-      }
-      <p>{{ actual.texto }}</p>
-      <button type="button" class="boton" (click)="aviso.set(null)">Cerrar</button>
-    </div>
-  }
-</div>
+<app-aviso-flotante [aviso]="aviso()" (cerrado)="aviso.set(null)" />
 
 @if (dialogo(); as abierto) {
   @switch (abierto.tipo) {

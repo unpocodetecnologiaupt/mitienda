@@ -1,16 +1,16 @@
 import sqlite3
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app import db
+from app.comunes import IdRuta
 from app.dependencias import Conexion
 from app.routers.inventario import Texto
 
 router: APIRouter = APIRouter(prefix="/api/sucursales", tags=["sucursales"])
 
-SucursalId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 ProductoId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 Telefono = Annotated[
     str,
@@ -98,7 +98,7 @@ def listar_sucursales(
 
 
 @router.get("/{sucursal_id}")
-def obtener_sucursal(conexion: Conexion, sucursal_id: SucursalId) -> Sucursal:
+def obtener_sucursal(conexion: Conexion, sucursal_id: IdRuta) -> Sucursal:
     return _sucursal_o_404(conexion, db.obtener_sucursal(conexion, sucursal_id))
 
 
@@ -113,7 +113,7 @@ def crear_sucursal(conexion: Conexion, datos: SucursalNueva) -> Sucursal:
 
 @router.patch("/{sucursal_id}")
 def actualizar_sucursal(
-    conexion: Conexion, sucursal_id: SucursalId, cambios: SucursalCambios
+    conexion: Conexion, sucursal_id: IdRuta, cambios: SucursalCambios
 ) -> Sucursal:
     try:
         fila: sqlite3.Row | None = db.actualizar_sucursal(
@@ -125,6 +125,6 @@ def actualizar_sucursal(
 
 
 @router.delete("/{sucursal_id}", status_code=204)
-def borrar_sucursal(conexion: Conexion, sucursal_id: SucursalId) -> None:
+def borrar_sucursal(conexion: Conexion, sucursal_id: IdRuta) -> None:
     if not db.borrar_sucursal(conexion, sucursal_id):
         raise HTTPException(404, "Sucursal no encontrada")

@@ -93,6 +93,16 @@ CREATE TABLE IF NOT EXISTS sucursal_productos (
     PRIMARY KEY (sucursal_id, producto_id)
 ) STRICT;
 
+-- Personal de la tienda. El Asistente la busca con buscar_personal, sin edad.
+-- edad: de 14 a 100 años. antiguedad: años en el puesto, de 0 a 80.
+CREATE TABLE IF NOT EXISTS personal (
+    id INTEGER PRIMARY KEY,
+    nombre TEXT NOT NULL,
+    edad INTEGER NOT NULL CHECK (edad BETWEEN 14 AND 100),
+    puesto TEXT NOT NULL,
+    antiguedad INTEGER NOT NULL CHECK (antiguedad BETWEEN 0 AND 80)
+) STRICT;
+
 -- Se recrea en cada arranque para que un cambio llegue a las bases existentes.
 DROP VIEW IF EXISTS pedidos_con_estado;
 CREATE VIEW pedidos_con_estado AS
@@ -1040,6 +1050,90 @@ def borrar_sucursal(conexion: sqlite3.Connection, sucursal_id: int) -> bool:
     with transaccion(conexion):
         borrados: int = conexion.execute(
             "DELETE FROM sucursales WHERE id = ?", (sucursal_id,)
+        ).rowcount
+        return borrados > 0
+
+
+def listar_personal(
+    conexion: sqlite3.Connection, busqueda: str = ""
+) -> list[sqlite3.Row]:
+    """Personal cuyo nombre o puesto coinciden con la búsqueda."""
+    return conexion.execute(
+        """
+        SELECT * FROM personal
+        WHERE instr(normalizar(nombre), normalizar(:busqueda)) > 0
+           OR instr(normalizar(puesto), normalizar(:busqueda)) > 0
+        ORDER BY normalizar(nombre), id
+        """,
+        {"busqueda": busqueda},
+    ).fetchall()
+
+
+def obtener_persona(
+    conexion: sqlite3.Connection, persona_id: int
+) -> sqlite3.Row | None:
+    return conexion.execute(
+        "SELECT * FROM personal WHERE id = ?", (persona_id,)
+    ).fetchone()
+
+
+def crear_persona(
+    conexion: sqlite3.Connection,
+    *,
+    nombre: str,
+    edad: int,
+    puesto: str,
+    antiguedad: int,
+) -> sqlite3.Row:
+    with transaccion(conexion):
+        persona_id: int = conexion.execute(
+            """
+            INSERT INTO personal (nombre, edad, puesto, antiguedad)
+            VALUES (?, ?, ?, ?)
+            RETURNING id
+            """,
+            (nombre, edad, puesto, antiguedad),
+        ).fetchone()["id"]
+        return obtener_persona(conexion, persona_id)
+
+
+def actualizar_persona(
+    conexion: sqlite3.Connection,
+    persona_id: int,
+    *,
+    nombre: str | None,
+    edad: int | None,
+    puesto: str | None,
+    antiguedad: int | None,
+) -> sqlite3.Row | None:
+    """Los campos en None conservan su valor. Devuelve None si no existe."""
+    with transaccion(conexion):
+        if obtener_persona(conexion, persona_id) is None:
+            return None
+        conexion.execute(
+            """
+            UPDATE personal SET
+                nombre = coalesce(:nombre, nombre),
+                edad = coalesce(:edad, edad),
+                puesto = coalesce(:puesto, puesto),
+                antiguedad = coalesce(:antiguedad, antiguedad)
+            WHERE id = :id
+            """,
+            {
+                "nombre": nombre,
+                "edad": edad,
+                "puesto": puesto,
+                "antiguedad": antiguedad,
+                "id": persona_id,
+            },
+        )
+        return obtener_persona(conexion, persona_id)
+
+
+def borrar_persona(conexion: sqlite3.Connection, persona_id: int) -> bool:
+    with transaccion(conexion):
+        borrados: int = conexion.execute(
+            "DELETE FROM personal WHERE id = ?", (persona_id,)
         ).rowcount
         return borrados > 0
 

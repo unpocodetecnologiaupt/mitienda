@@ -385,6 +385,25 @@ textarea::placeholder {
   color: var(--texto);
 }
 
+/* Tarjetas de las listas con alta y edición (Sucursales, Proveedores y Personal). */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+}
+
+.tarjeta h2 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta .acciones {
+  margin-top: auto;
+}
+
 .aviso {
   position: fixed;
   inset: auto 14px 20px;

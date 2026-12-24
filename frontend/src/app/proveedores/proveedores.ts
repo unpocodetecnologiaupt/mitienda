@@ -1,3 +1,4 @@
+import { AvisoFlotante } from '../compartido/aviso-flotante';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -42,7 +43,7 @@ function ordenar(proveedores: Proveedor[]): Proveedor[] {
 
 @Component({
   selector: 'app-proveedores',
-  imports: [Dialogo, FormularioProveedor],
+  imports: [AvisoFlotante, Dialogo, FormularioProveedor],
   templateUrl: './proveedores.html',
   styleUrl: './proveedores.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

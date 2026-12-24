@@ -3,6 +3,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.ayudas import assert_ordena_por_nombre, crear_recurso
+
 URL: str = "/api/proveedores"
 NUEVO: dict[str, Any] = {"nombre": "Distribuidora Sur", "telefono": "555 0101"}
 
@@ -12,9 +14,7 @@ def ids_por_sku(cliente: TestClient) -> dict[str, int]:
 
 
 def crear(cliente: TestClient, **cambios: Any) -> dict[str, Any]:
-    respuesta = cliente.post(URL, json=NUEVO | cambios)
-    assert respuesta.status_code == 201
-    return respuesta.json()
+    return crear_recurso(cliente, URL, NUEVO, cambios)
 
 
 def test_crear_y_obtener_con_sus_productos(cliente_con_datos: TestClient) -> None:
@@ -41,10 +41,7 @@ def test_listar_base_vacia(cliente: TestClient) -> None:
 
 
 def test_listar_ordena_por_nombre(cliente: TestClient) -> None:
-    crear(cliente, nombre="Zeta")
-    crear(cliente, nombre="alfa")
-    nombres = [p["nombre"] for p in cliente.get(URL).json()]
-    assert nombres == ["alfa", "Zeta"]
+    assert_ordena_por_nombre(cliente, URL, NUEVO, ["Zeta", "alfa"], ["alfa", "Zeta"])
 
 
 @pytest.mark.parametrize("busqueda", ["distribuidora", "SUR"])

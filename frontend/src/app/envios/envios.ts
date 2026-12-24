@@ -1,3 +1,4 @@
+import { AvisoFlotante } from '../compartido/aviso-flotante';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -65,7 +66,7 @@ const ACCIONES: Readonly<Record<Accion, DatosAccion>> = {
 
 @Component({
   selector: 'app-envios',
-  imports: [RastreoEnvio, Dialogo, FormularioEnvio],
+  imports: [AvisoFlotante, RastreoEnvio, Dialogo, FormularioEnvio],
   templateUrl: './envios.html',
   styleUrl: './envios.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

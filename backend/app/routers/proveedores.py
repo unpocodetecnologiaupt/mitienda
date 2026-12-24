@@ -1,16 +1,16 @@
 import sqlite3
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app import db
+from app.comunes import IdRuta
 from app.dependencias import Conexion
 from app.routers.inventario import Texto
 
 router: APIRouter = APIRouter(prefix="/api/proveedores", tags=["proveedores"])
 
-ProveedorId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 ProductoId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 Telefono = Annotated[
     str,
@@ -92,7 +92,7 @@ def listar_proveedores(
 
 
 @router.get("/{proveedor_id}")
-def obtener_proveedor(conexion: Conexion, proveedor_id: ProveedorId) -> Proveedor:
+def obtener_proveedor(conexion: Conexion, proveedor_id: IdRuta) -> Proveedor:
     return _proveedor_o_404(conexion, db.obtener_proveedor(conexion, proveedor_id))
 
 
@@ -107,7 +107,7 @@ def crear_proveedor(conexion: Conexion, datos: ProveedorNuevo) -> Proveedor:
 
 @router.patch("/{proveedor_id}")
 def actualizar_proveedor(
-    conexion: Conexion, proveedor_id: ProveedorId, cambios: ProveedorCambios
+    conexion: Conexion, proveedor_id: IdRuta, cambios: ProveedorCambios
 ) -> Proveedor:
     try:
         fila: sqlite3.Row | None = db.actualizar_proveedor(
@@ -119,6 +119,6 @@ def actualizar_proveedor(
 
 
 @router.delete("/{proveedor_id}", status_code=204)
-def borrar_proveedor(conexion: Conexion, proveedor_id: ProveedorId) -> None:
+def borrar_proveedor(conexion: Conexion, proveedor_id: IdRuta) -> None:
     if not db.borrar_proveedor(conexion, proveedor_id):
         raise HTTPException(404, "Proveedor no encontrado")

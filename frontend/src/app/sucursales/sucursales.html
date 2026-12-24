@@ -3,7 +3,7 @@
     <h1>Sucursales</h1>
     @if (estado() === 'listo') {
       <p class="resumen">
-        {{ sucursales().length }} {{ sucursales().length === 1 ? 'sucursal' : 'sucursales' }}
+        {{ lista().length }} {{ lista().length === 1 ? 'sucursal' : 'sucursales' }}
       </p>
     }
   </div>
@@ -31,14 +31,14 @@
     </div>
   }
   @case ('listo') {
-    @if (sucursales().length === 0) {
+    @if (lista().length === 0) {
       <div class="mensaje">
         <h2>Todavía no hay sucursales</h2>
         <p>Crea la primera con el botón «Nueva sucursal».</p>
       </div>
     } @else {
       <ul class="sucursales">
-        @for (sucursal of sucursales(); track sucursal.id) {
+        @for (sucursal of lista(); track sucursal.id) {
           <li class="vidrio tarjeta">
             <h2>{{ sucursal.nombre }}</h2>
             <p>
@@ -59,10 +59,10 @@
               </ul>
             }
             <div class="acciones">
-              <button type="button" class="boton" (click)="abrir({ tipo: 'editar', sucursal })">
+              <button type="button" class="boton" (click)="abrir({ tipo: 'editar', item: sucursal })">
                 Editar<span class="solo-lector"> a {{ sucursal.nombre }}</span>
               </button>
-              <button type="button" class="boton peligro" (click)="abrir({ tipo: 'borrar', sucursal })">
+              <button type="button" class="boton peligro" (click)="abrir({ tipo: 'borrar', item: sucursal })">
                 Borrar<span class="solo-lector"> a {{ sucursal.nombre }}</span>
               </button>
             </div>
@@ -73,19 +73,7 @@
   }
 }
 
-<div class="aviso" aria-live="polite">
-  @if (aviso(); as actual) {
-    <div class="vidrio fuerte" [class.fallo]="actual.esError">
-      @if (actual.esError) {
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
-        </svg>
-      }
-      <p>{{ actual.texto }}</p>
-      <button type="button" class="boton" (click)="aviso.set(null)">Cerrar</button>
-    </div>
-  }
-</div>
+<app-aviso-flotante [aviso]="aviso()" (cerrado)="aviso.set(null)" />
 
 @if (dialogo(); as abierto) {
   @switch (abierto.tipo) {
@@ -95,7 +83,7 @@
           [productos]="productos()"
           [error]="errorDialogo()"
           [guardando]="guardando()"
-          (guardar)="crear($event)"
+          (guardar)="guardarFormulario(abierto, $event)"
           (cerrado)="cerrarDialogo()"
         />
       </app-dialogo>
@@ -103,17 +91,17 @@
     @case ('editar') {
       <app-dialogo titulo="Editar sucursal" (cerrado)="cerrarDialogo()">
         <app-formulario-sucursal
-          [sucursal]="abierto.sucursal"
+          [sucursal]="abierto.item"
           [productos]="productos()"
           [error]="errorDialogo()"
           [guardando]="guardando()"
-          (guardar)="editar(abierto.sucursal.id, $event)"
+          (guardar)="guardarFormulario(abierto, $event)"
           (cerrado)="cerrarDialogo()"
         />
       </app-dialogo>
     }
     @case ('borrar') {
-      <app-dialogo [titulo]="'Borrar ' + abierto.sucursal.nombre" (cerrado)="cerrarDialogo()">
+      <app-dialogo [titulo]="'Borrar ' + abierto.item.nombre" (cerrado)="cerrarDialogo()">
         <div class="formulario">
           <p>
             Se borra la sucursal y su lista de productos. Los productos del inventario no cambian.
@@ -127,7 +115,7 @@
               type="button"
               class="boton peligro"
               [attr.aria-disabled]="guardando()"
-              (click)="borrar(abierto.sucursal)"
+              (click)="borrar(abierto.item)"
             >
               {{ guardando() ? 'Borrando…' : 'Borrar' }}
             </button>
