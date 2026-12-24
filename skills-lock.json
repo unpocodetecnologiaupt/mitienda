@@ -1,0 +1,35 @@
+{
+  "skills": {
+    "fastapi": {
+      "commit": "2d6a88492474311028f2e5d98b7995a6b3b7f114",
+      "computedHash": "c7352a891661cb363b34efb64ff6d5156dec150f3959f52d6582f054e1502cec",
+      "installMode": "copy",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
+      "computedHash": "086d3f24dca49df6242c5f2d432acebbea2bb20e0a3078df6f03edd02347698d",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "ponytail": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "python-testing-patterns": {
+      "commit": "9b7e23a38c2224c4e5d04bcda73b690a529f9e97",
+      "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
+      "installMode": "copy",
+      "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

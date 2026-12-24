@@ -1,0 +1,103 @@
+<form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+  <div class="campo">
+    <label for="nombre">Nombre</label>
+    <input
+      id="nombre"
+      type="text"
+      autocomplete="off"
+      formControlName="nombre"
+      aria-describedby="error-nombre"
+      [attr.aria-invalid]="invalido('nombre')"
+    />
+    <span id="error-nombre" class="error">
+      @if (invalido('nombre')) {
+        Escribe un nombre de hasta 200 caracteres.
+      }
+    </span>
+  </div>
+
+  <div class="fila">
+    <div class="campo">
+      <label for="telefono">Teléfono</label>
+      <input
+        id="telefono"
+        type="tel"
+        autocomplete="off"
+        formControlName="telefono"
+        aria-describedby="ayuda-telefono error-telefono"
+        [attr.aria-invalid]="invalido('telefono')"
+      />
+      <span id="ayuda-telefono" class="ayuda">Solo números, espacios, paréntesis o guiones.</span>
+      <span id="error-telefono" class="error">
+        @if (invalido('telefono')) {
+          Revisa el teléfono: de 3 a 30 caracteres, solo números, espacios, paréntesis, guiones o un + al inicio.
+        }
+      </span>
+    </div>
+    <div class="campo">
+      <label for="encargado">Encargado</label>
+      <input
+        id="encargado"
+        type="text"
+        autocomplete="off"
+        formControlName="encargado"
+        aria-describedby="error-encargado"
+        [attr.aria-invalid]="invalido('encargado')"
+      />
+      <span id="error-encargado" class="error">
+        @if (invalido('encargado')) {
+          Escribe el nombre del encargado.
+        }
+      </span>
+    </div>
+  </div>
+
+  <div class="campo">
+    <label for="horario">Horario</label>
+    <input
+      id="horario"
+      type="text"
+      autocomplete="off"
+      formControlName="horario"
+      aria-describedby="ayuda-horario error-horario"
+      [attr.aria-invalid]="invalido('horario')"
+    />
+    <span id="ayuda-horario" class="ayuda">Por ejemplo: Lun-Sáb 9:00-19:00.</span>
+    <span id="error-horario" class="error">
+      @if (invalido('horario')) {
+        Escribe un horario de hasta 120 caracteres.
+      }
+    </span>
+  </div>
+
+  <div class="campo" role="group" aria-labelledby="titulo-productos">
+    <span id="titulo-productos" class="titulo-campo">Productos que vende</span>
+    @if (productos().length === 0) {
+      <p class="ayuda">Todavía no hay productos en el inventario.</p>
+    } @else {
+      <div class="lista-productos">
+        @for (producto of productos(); track producto.id) {
+          <label class="casilla">
+            <input
+              type="checkbox"
+              [checked]="seleccionado(producto.id)"
+              (change)="alternar(producto.id)"
+            />
+            {{ producto.nombre }} <span class="ayuda">({{ producto.sku }})</span>
+          </label>
+        }
+      </div>
+    }
+  </div>
+
+  @if (error(); as texto) {
+    <p class="error" role="alert">{{ texto }}</p>
+  }
+
+  <div class="acciones">
+    <button type="button" class="boton" (click)="cerrado.emit()">Cancelar</button>
+    <button type="submit" class="boton principal" [attr.aria-disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

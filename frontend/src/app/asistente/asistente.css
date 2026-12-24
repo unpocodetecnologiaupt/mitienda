@@ -1,0 +1,101 @@
+.chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 760px;
+}
+
+.mensaje {
+  padding: 0;
+}
+
+.ejemplos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 0 0;
+  list-style: none;
+}
+
+.ejemplos .boton {
+  margin: 0;
+  white-space: normal;
+}
+
+.lista {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+ol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.burbuja {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 12px 20px;
+  border-radius: 22px;
+  box-shadow: var(--reflejo);
+  overflow-wrap: anywhere;
+}
+
+.burbuja.propia {
+  align-self: flex-end;
+}
+
+.autor {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.texto {
+  white-space: pre-wrap;
+}
+
+.consultas {
+  padding-top: 8px;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.consultas ul {
+  padding-left: 20px;
+}
+
+.espera {
+  color: var(--texto-suave);
+}
+
+.fallo {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px 20px;
+  border-color: var(--alerta);
+}
+
+.fallo h2 {
+  color: var(--alerta-texto);
+  font-size: 18px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+form .campo {
+  flex: 1 1 240px;
+}
+
+form .boton {
+  margin-left: auto;
+}

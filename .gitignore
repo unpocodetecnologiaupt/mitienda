@@ -1,0 +1,16 @@
+# Secretos y datos locales
+.env
+*.db
+*.db-*
+.claude/settings.local.json
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Angular
+node_modules/
+dist/
+.angular/

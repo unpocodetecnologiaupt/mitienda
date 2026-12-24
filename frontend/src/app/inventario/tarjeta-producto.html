@@ -1,0 +1,50 @@
+<article class="vidrio" [class.bajo]="bajo()" [class.inactivo]="!producto().activo">
+  <div class="repisa" aria-hidden="true">
+    @for (llena of bloques(); track $index) {
+      <span class="unidad" [class.falta]="!llena"></span>
+    }
+  </div>
+  <h2>{{ producto().nombre }}</h2>
+  <p class="datos">{{ producto().sku }} · {{ '$' + precio() }}</p>
+
+  <div class="stock">
+    <!-- aria-disabled en vez de disabled: así no se pierde el foco al llegar a cero. -->
+    <button
+      type="button"
+      [attr.aria-label]="'Restar uno a ' + producto().nombre"
+      [attr.aria-disabled]="producto().stock === 0"
+      (click)="restar()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+    </button>
+    <div>
+      <b aria-live="polite">{{ producto().stock }}</b>
+      <span>mínimo {{ producto().stock_minimo }}</span>
+    </div>
+    <button
+      type="button"
+      [attr.aria-label]="'Sumar uno a ' + producto().nombre"
+      (click)="mover.emit(1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
+    </button>
+  </div>
+
+  <p class="estado">
+    @if (bajo()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+      </svg>
+    }
+    {{ estado() }}
+  </p>
+
+  <div class="botones">
+    <button type="button" class="boton" (click)="ajustar.emit()">
+      Ajustar<span class="solo-lector"> stock de {{ producto().nombre }}</span>
+    </button>
+    <button type="button" class="boton" (click)="editar.emit()">
+      Editar<span class="solo-lector"> {{ producto().nombre }}</span>
+    </button>
+  </div>
+</article>

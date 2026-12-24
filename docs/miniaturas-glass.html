@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seis estilos tipo Glass</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #e9e9ee; color: #16161a; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; padding: 20px; }
+  main { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 20px; max-width: 1100px; margin: 0 auto 4px; }
+  body > p { max-width: 1100px; margin: 0 auto 16px; }
+  h2 { font-size: 15px; margin-bottom: 6px; }
+
+  .escena { border-radius: 16px; padding: 18px; position: relative; overflow: hidden; isolation: isolate; color: var(--texto); background: var(--fondo); font-family: var(--letra); }
+  .panel { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px; box-shadow: var(--sombra); backdrop-filter: blur(var(--desenfoque)) saturate(var(--saturacion, 1.2)); }
+  .titulo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 18px; font-weight: 600; }
+  button { font: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: var(--radio-boton); padding: 8px 14px; min-height: 36px; background: var(--boton); color: var(--boton-texto); cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+  ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+  li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--radio-fila); background: var(--fila); }
+  .bajo { color: var(--alerta); font-weight: 700; }
+
+  /* 1. Glassmorphism: vidrio esmerilado sobre figuras de color */
+  .e1 { --fondo: #2b1d6e; --texto: #fff; --panel: rgb(255 255 255 / .14); --borde: rgb(255 255 255 / .35); --fila: rgb(20 10 60 / .35); --boton: #fff; --boton-texto: #2b1d6e; --alerta: #ffd1d8; --radio: 18px; --radio-fila: 10px; --radio-boton: 10px; --desenfoque: 14px; --sombra: 0 10px 30px rgb(0 0 0 / .3); --letra: "Segoe UI", sans-serif; }
+  .e1::before, .e1::after { content: ""; position: absolute; border-radius: 50%; z-index: -1; }
+  .e1::before { width: 170px; height: 170px; background: #ff4fa3; top: -40px; right: -20px; }
+  .e1::after { width: 150px; height: 150px; background: #19b8d6; bottom: -40px; left: -20px; }
+
+  /* 2. Liquid Glass: claro, muy redondeado y con brillo en el borde */
+  .e2 { --fondo: linear-gradient(135deg, #ffb46b, #ff6f91 45%, #6a8dff); --texto: #101018; --panel: rgb(255 255 255 / .55); --borde: rgb(255 255 255 / .9); --fila: rgb(255 255 255 / .6); --boton: #101018; --boton-texto: #fff; --alerta: #9c0b25; --radio: 34px; --radio-fila: 22px; --radio-boton: 99px; --desenfoque: 6px; --saturacion: 2; --sombra: inset 0 2px 8px #fff, inset 0 -6px 14px rgb(255 255 255 / .5), 0 14px 28px rgb(60 20 80 / .3); --letra: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+
+  /* 3. Spatial UI: gris cálido, paneles que flotan */
+  .e3 { --fondo: radial-gradient(circle at 30% 0, #8d8478, #3c3a3f 75%); --texto: #fff; --panel: rgb(40 40 46 / .55); --borde: rgb(255 255 255 / .18); --fila: rgb(255 255 255 / .1); --boton: #fff; --boton-texto: #222228; --alerta: #ffc2b8; --radio: 30px; --radio-fila: 16px; --radio-boton: 99px; --desenfoque: 24px; --sombra: 0 30px 40px rgb(0 0 0 / .45); --letra: "Segoe UI", sans-serif; padding: 26px 22px 40px; }
+  .e3 .panel { transform: perspective(900px) rotateX(4deg); }
+
+  /* 4. Aurora UI: bandas de luz boreal sobre noche */
+  .e4 { --fondo: linear-gradient(160deg, transparent 20%, rgb(34 230 160 / .55) 40%, transparent 55%), linear-gradient(200deg, transparent 30%, rgb(150 80 255 / .7) 55%, transparent 75%), #06101c; --texto: #eafff7; --panel: rgb(4 14 26 / .6); --borde: rgb(120 255 210 / .3); --fila: rgb(120 255 210 / .1); --boton: #5cf2b6; --boton-texto: #04221a; --alerta: #ffb3c0; --radio: 14px; --radio-fila: 8px; --radio-boton: 8px; --desenfoque: 10px; --sombra: 0 0 30px rgb(80 240 180 / .2); --letra: "Trebuchet MS", sans-serif; }
+
+  /* 5. Gradient Mesh: manchas vivas y tarjeta casi opaca */
+  .e5 { --fondo: radial-gradient(at 0 0, #ffd23f, transparent 55%), radial-gradient(at 100% 10%, #ff4d8d, transparent 55%), radial-gradient(at 90% 100%, #5b5bff, transparent 60%), radial-gradient(at 5% 95%, #16d6b0, transparent 55%), #ff8a5c; --texto: #1b1230; --panel: rgb(255 255 255 / .82); --borde: transparent; --fila: rgb(91 91 255 / .1); --boton: #3b2bd6; --boton-texto: #fff; --alerta: #b0062f; --radio: 20px; --radio-fila: 12px; --radio-boton: 12px; --desenfoque: 8px; --sombra: 0 12px 30px rgb(60 0 90 / .25); --letra: Bahnschrift, "Segoe UI", sans-serif; }
+
+  /* 6. Modern Dark (Cinema): casi negro con una sola luz ambiental */
+  .e6 { --fondo: radial-gradient(ellipse at 50% -10%, rgb(108 99 255 / .4), transparent 65%), #08080c; --texto: #ededf2; --panel: rgb(255 255 255 / .04); --borde: rgb(255 255 255 / .09); --fila: rgb(255 255 255 / .05); --boton: #8b85ff; --boton-texto: #0a0a12; --alerta: #ff8b98; --radio: 16px; --radio-fila: 10px; --radio-boton: 8px; --desenfoque: 12px; --sombra: inset 0 1px 0 rgb(255 255 255 / .08), 0 20px 40px rgb(0 0 0 / .6); --letra: "Segoe UI", sans-serif; }
+</style>
+</head>
+<body>
+<h1>Seis estilos tipo Glass</h1>
+<p>Cada uno con su propia paleta y forma. Productos de ejemplo.</p>
+<main></main>
+<template id="miniatura">
+  <section>
+    <h2></h2>
+    <div class="escena">
+      <div class="panel">
+        <div class="titulo">Inventario <button type="button">Agregar</button></div>
+        <ul>
+          <li><span>Taza de cerámica</span><span>24 uds.</span></li>
+          <li><span>Cuaderno A5</span><span class="bajo">&#9888; Bajo: 3</span></li>
+          <li><span>Bolsa de tela</span><span>12 uds.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</template>
+<script>
+  const nombres = ["Glassmorphism", "Liquid Glass (aproximado)", "Spatial UI", "Aurora UI", "Gradient Mesh", "Modern Dark (Cinema)"];
+  const plantilla = document.getElementById("miniatura");
+  nombres.forEach((nombre, i) => {
+    const copia = plantilla.content.cloneNode(true);
+    copia.querySelector("h2").textContent = `${i + 1}. ${nombre}`;
+    copia.querySelector(".escena").classList.add(`e${i + 1}`);
+    document.querySelector("main").append(copia);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+  <div class="campo">
+    <label for="cliente">Cliente</label>
+    <input
+      id="cliente"
+      type="text"
+      autocomplete="off"
+      formControlName="cliente"
+      aria-describedby="error-cliente"
+      [attr.aria-invalid]="invalido(formulario.controls.cliente)"
+    />
+    <span id="error-cliente" class="error">
+      @if (invalido(formulario.controls.cliente)) {
+        Escribe un nombre de hasta 200 caracteres.
+      }
+    </span>
+  </div>
+  <div class="campo">
+    <label for="telefono">Teléfono</label>
+    <input
+      id="telefono"
+      type="tel"
+      autocomplete="off"
+      formControlName="telefono"
+      aria-describedby="error-telefono"
+      [attr.aria-invalid]="invalido(formulario.controls.telefono)"
+    />
+    <span id="error-telefono" class="error">
+      @if (invalido(formulario.controls.telefono)) {
+        Escribe un teléfono de hasta 200 caracteres.
+      }
+    </span>
+  </div>
+  <div class="campo">
+    <label for="direccion">Dirección</label>
+    <textarea
+      id="direccion"
+      rows="2"
+      formControlName="direccion"
+      aria-describedby="error-direccion"
+      [attr.aria-invalid]="invalido(formulario.controls.direccion)"
+    ></textarea>
+    <span id="error-direccion" class="error">
+      @if (invalido(formulario.controls.direccion)) {
+        Escribe una dirección de hasta 200 caracteres.
+      }
+    </span>
+  </div>
+  <app-selector-ciudad [control]="formulario.controls.ciudad" />
+
+  @if (cargando()) {
+    <p role="status">Cargando productos…</p>
+  } @else if (errorProductos(); as texto) {
+    <div role="alert">
+      <p class="error">No se pudieron cargar los productos. {{ texto }}</p>
+      <button type="button" class="boton" (click)="cargarProductos()">Reintentar</button>
+    </div>
+  } @else if (activos().length === 0) {
+    <p role="status">No hay productos activos. Crea o activa uno en Inventario.</p>
+  } @else {
+    @for (linea of formulario.controls.lineas.controls; track linea; let i = $index) {
+      <fieldset class="linea" [formGroup]="linea">
+        <legend>Producto {{ i + 1 }}</legend>
+        <div class="campo producto">
+          <label [for]="'producto-' + i">Producto</label>
+          <select
+            [id]="'producto-' + i"
+            formControlName="producto_id"
+            [attr.aria-describedby]="'ayuda-producto-' + i"
+            [attr.aria-invalid]="invalido(linea.controls.producto_id)"
+          >
+            <option [ngValue]="null">Elige un producto</option>
+            @for (opcion of opciones(linea); track opcion.id) {
+              <option [ngValue]="opcion.id">{{ opcion.nombre }} ({{ opcion.sku }})</option>
+            }
+          </select>
+        </div>
+        <div class="campo cantidad">
+          <label [for]="'cantidad-' + i">Cantidad</label>
+          <input
+            [id]="'cantidad-' + i"
+            type="number"
+            min="1"
+            step="1"
+            formControlName="cantidad"
+            [attr.aria-describedby]="'error-cantidad-' + i"
+            [attr.aria-invalid]="invalido(linea.controls.cantidad)"
+          />
+        </div>
+        <p class="ayuda" [id]="'ayuda-producto-' + i">
+          @if (producto(linea); as elegido) {
+            Disponible: {{ elegido.stock }}. Precio: ${{ precio(elegido.precio_centavos) }}.
+            @if ((linea.controls.cantidad.value ?? 0) > elegido.stock) {
+              <span class="error">La cantidad supera el stock disponible.</span>
+            }
+          }
+        </p>
+        <span class="error" [id]="'error-cantidad-' + i">
+          @if (invalido(linea.controls.producto_id)) {
+            Elige un producto.
+          }
+          @if (invalido(linea.controls.cantidad)) {
+            La cantidad es un entero de 1 a 1,000,000.
+          }
+        </span>
+        <button
+          type="button"
+          class="boton quitar"
+          [attr.aria-label]="'Quitar producto ' + (i + 1)"
+          [attr.aria-disabled]="formulario.controls.lineas.length === 1"
+          (click)="quitar(i)"
+        >
+          Quitar
+        </button>
+      </fieldset>
+    }
+    <button
+      type="button"
+      class="boton agregar"
+      [attr.aria-disabled]="!puedeAgregar()"
+      (click)="agregar()"
+    >
+      Añadir producto
+    </button>
+    <p class="total">Total estimado: ${{ precio(total()) }}</p>
+  }
+
+  @if (error(); as texto) {
+    <p class="error" role="alert">{{ texto }}</p>
+  }
+
+  <div class="acciones">
+    <button type="button" class="boton" (click)="cerrado.emit()">Cancelar</button>
+    <button type="submit" class="boton principal" [attr.aria-disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Crear pedido' }}
+    </button>
+  </div>
+</form>

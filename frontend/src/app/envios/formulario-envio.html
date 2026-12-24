@@ -1,0 +1,102 @@
+<form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+  @switch (carga()) {
+    @case ('cargando') {
+      <p role="status">Cargando los pedidos…</p>
+    }
+    @case ('error') {
+      <p class="error" role="alert">{{ errorCarga() }}</p>
+      <button type="button" class="boton" (click)="cargar()">Reintentar</button>
+    }
+    @case ('listo') {
+      @if (opciones().length === 0) {
+        <p>No hay pedidos con unidades por enviar.</p>
+      } @else {
+        <div class="campo">
+          <label for="pedido">Pedido</label>
+          <select id="pedido" formControlName="pedido">
+            <option [ngValue]="null" disabled>Elige un pedido</option>
+            @for (opcion of opciones(); track opcion.id) {
+              <option [ngValue]="opcion.id">n.º {{ opcion.id }} · {{ opcion.cliente }}</option>
+            }
+          </select>
+        </div>
+
+        @if (pedido(); as actual) {
+          <div class="formulario" formArrayName="cantidades">
+            @for (linea of actual.lineas; track linea.id; let i = $index) {
+              <div class="campo">
+                <label [for]="'cantidad-' + i">{{ linea.nombre }} ({{ linea.sku }})</label>
+                <input
+                  [id]="'cantidad-' + i"
+                  type="number"
+                  min="0"
+                  step="1"
+                  [formControlName]="i"
+                  [attr.aria-describedby]="'pendiente-' + i + ' error-' + i"
+                  [attr.aria-invalid]="invalido(i)"
+                />
+                <span class="ayuda" [id]="'pendiente-' + i">
+                  Pendiente: {{ pendiente(actual, linea) }} de {{ linea.cantidad }}
+                </span>
+                <span class="error" [id]="'error-' + i">
+                  @if (invalido(i)) {
+                    Escribe un número entero de 0 a {{ pendiente(actual, linea) }}.
+                  }
+                </span>
+              </div>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="servicio">Servicio</label>
+            <select id="servicio" formControlName="servicio">
+              @for (opcion of servicios; track opcion[0]) {
+                <option [value]="opcion[0]">{{ opcion[1] }}</option>
+              }
+            </select>
+          </div>
+
+          <button
+            type="button"
+            class="boton"
+            [attr.aria-disabled]="cotizando()"
+            (click)="cotizar()"
+          >
+            {{ cotizando() ? 'Consultando precio…' : 'Ver precio y fecha' }}
+          </button>
+          <div role="status">
+            @if (opcionesEnvio().length > 0) {
+              <ul>
+                @for (opcion of opcionesEnvio(); track opcion.servicio) {
+                  <li>
+                    <strong>{{ opcion.nombre }}</strong>: ${{ precio(opcion.precio_centavos) }} ·
+                    llega {{ fecha(opcion.entrega_estimada) }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          @if (errorCotizacion(); as texto) {
+            <p class="error" role="alert">{{ texto }}</p>
+          }
+        }
+      }
+    }
+  }
+
+  @if (sinUnidades()) {
+    <p class="error" role="alert">Indica al menos una unidad.</p>
+  }
+  @if (error(); as texto) {
+    <p class="error" role="alert">{{ texto }}</p>
+  }
+
+  <div class="acciones">
+    <button type="button" class="boton" (click)="cerrado.emit()">Cancelar</button>
+    @if (pedido()) {
+      <button type="submit" class="boton principal" [attr.aria-disabled]="guardando()">
+        {{ guardando() ? 'Creando…' : 'Crear envío' }}
+      </button>
+    }
+  </div>
+</form>

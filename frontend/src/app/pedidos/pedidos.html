@@ -1,0 +1,149 @@
+<header class="cabecera">
+  <div>
+    <h1 #titulo tabindex="-1">Pedidos</h1>
+    @if (estado() === 'listo') {
+      <p class="resumen">
+        {{ total() }} {{ total() === 1 ? 'pedido' : 'pedidos' }}. Actualizado a las
+        {{ actualizado() }}
+        @if (falloRecarga()) {
+          <span class="error" role="status">· No se pudo actualizar; se reintentará.</span>
+        }
+      </p>
+    }
+  </div>
+  @if (estado() === 'listo') {
+    <button type="button" class="boton principal" (click)="abrir({ tipo: 'crear' })">
+      Nuevo pedido
+    </button>
+  }
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="solo-lector" role="status">Cargando pedidos…</p>
+    <ul class="pedidos esqueleto" aria-hidden="true">
+      @for (hueco of huecos; track hueco) {
+        <li class="vidrio"></li>
+      }
+    </ul>
+  }
+  @case ('error') {
+    <div class="mensaje" role="alert">
+      <h2>No se pudieron cargar los pedidos</h2>
+      <p>{{ errorCarga() }}</p>
+      <button type="button" class="boton" (click)="titulo.focus(); reintentar()">Reintentar</button>
+    </div>
+  }
+  @case ('listo') {
+    @if (total() === 0) {
+      <div class="mensaje">
+        <h2>Todavía no hay pedidos</h2>
+        <p>Crea el primero con el botón «Nuevo pedido».</p>
+      </div>
+    } @else {
+      <div class="barra">
+        <div class="filtros vidrio" role="group" aria-label="Filtrar por estado">
+          <button type="button" [attr.aria-pressed]="filtro() === null" (click)="filtro.set(null)">
+            Todos
+          </button>
+          @for (opcion of filtros; track opcion) {
+            <button
+              type="button"
+              [attr.aria-pressed]="filtro() === opcion"
+              (click)="filtro.set(opcion)"
+            >
+              {{ estados[opcion] }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <ul class="pedidos">
+        @for (pedido of visibles(); track pedido.id) {
+          <li>
+            <button
+              type="button"
+              class="pedido vidrio"
+              (click)="abrir({ tipo: 'detalle', id: pedido.id })"
+            >
+              <span class="numero">Pedido #{{ pedido.id }}</span>
+              <span class="cliente">{{ pedido.cliente }}</span>
+              <span class="fecha">{{ fecha(pedido.creado_en) }}</span>
+              <span class="estado">{{ estados[pedido.estado] }}</span>
+              <span class="importe">${{ precio(pedido.total_centavos) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <div role="status">
+        @if (visibles().length === 0) {
+          <p class="mensaje">Ningún pedido con este estado.</p>
+        }
+      </div>
+    }
+  }
+}
+
+<div class="aviso" aria-live="polite">
+  @if (aviso(); as actual) {
+    <div class="vidrio fuerte" [class.fallo]="actual.esError">
+      @if (actual.esError) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+        </svg>
+      }
+      <p>{{ actual.texto }}</p>
+      <button type="button" class="boton" (click)="aviso.set(null)">Cerrar</button>
+    </div>
+  }
+</div>
+
+@if (dialogo(); as abierto) {
+  @switch (abierto.tipo) {
+    @case ('crear') {
+      <app-dialogo titulo="Nuevo pedido" (cerrado)="dialogo.set(null)">
+        <app-formulario-pedido
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="crear($event)"
+          (cerrado)="dialogo.set(null)"
+        />
+      </app-dialogo>
+    }
+    @case ('detalle') {
+      <app-dialogo [titulo]="'Pedido #' + abierto.id" (cerrado)="dialogo.set(null)">
+        <app-detalle-pedido
+          [id]="abierto.id"
+          (cancelar)="abrir({ tipo: 'cancelar', pedido: $event })"
+          (editar)="abrir({ tipo: 'editar', pedido: $event })"
+          (cerrado)="dialogo.set(null)"
+        />
+      </app-dialogo>
+    }
+    @case ('editar') {
+      <app-dialogo [titulo]="'Editar el pedido #' + abierto.pedido.id" (cerrado)="dialogo.set(null)">
+        <app-editar-pedido
+          [pedido]="abierto.pedido"
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="editar(abierto.pedido.id, $event)"
+          (cerrado)="abrir({ tipo: 'detalle', id: abierto.pedido.id })"
+        />
+      </app-dialogo>
+    }
+    @case ('cancelar') {
+      <app-dialogo
+        [titulo]="'Cancelar el pedido #' + abierto.pedido.id"
+        (cerrado)="dialogo.set(null)"
+      >
+        <app-cancelar-pedido
+          [pedido]="abierto.pedido"
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (confirmar)="cancelar(abierto.pedido.id)"
+          (cerrado)="dialogo.set(null)"
+        />
+      </app-dialogo>
+    }
+  }
+}

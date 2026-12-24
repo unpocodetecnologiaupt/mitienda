@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiTienda · Estilos tipo Glass</title><style>
+@font-face{font-family:Nunito;src:url(../frontend/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2) format("woff2");font-weight:200 1000}
+:root{--fondo:#0f1220;--acento:#33e6ff;--alerta:#ff5a6e;--alerta-texto:#ff98a5;--texto:#f2f4ff;--tenue:#c3c8e0}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fondo);color:var(--texto);font:16px/1.5 Nunito,system-ui,sans-serif;padding:24px;max-width:860px;margin:auto}
+h1{font-size:1.7rem}h2{font-size:1.25rem;margin-top:36px}h3{font-size:1.05rem}
+.texto p,.intro{color:var(--tenue)}.nota{font-size:.85rem}
+.lienzo{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;padding:20px;margin-top:12px;background:#0b0e1a}
+.lienzo::before{content:"";position:absolute;inset:-30%;z-index:-1}
+.rejilla{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{border-radius:22px;padding:18px}
+.barra{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-weight:800}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header p{color:var(--tenue);font-size:.85rem}
+.ok,.bajo{font-size:.8rem;font-weight:700;white-space:nowrap}.ok{color:var(--tenue)}.bajo{color:var(--alerta-texto)}
+.repisa{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 0}
+.repisa i{height:26px;border-radius:7px;background:rgb(255 255 255/.07)}
+.repisa i.on{background:var(--acento)}.alerta .repisa i.on{background:var(--alerta)}
+strong{font-size:1.5rem}small{font-size:.8rem;color:var(--tenue);font-weight:400}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;min-width:40px;height:40px;background:rgb(255 255 255/.12);color:var(--texto);margin-left:6px;cursor:pointer}
+button.principal{background:var(--acento);color:var(--fondo);padding:0 18px}
+button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+
+.glass .lienzo::before{background:radial-gradient(circle at 30% 35%,rgb(51 230 255/.5),transparent 24%),radial-gradient(circle at 70% 65%,rgb(124 92 255/.6),transparent 28%)}
+.glass .card{background:rgb(255 255 255/.08);backdrop-filter:blur(16px);border:1px solid rgb(255 255 255/.2)}
+
+.liquid .lienzo::before{background:radial-gradient(circle at 35% 40%,rgb(51 230 255/.55),transparent 22%),radial-gradient(circle at 68% 58%,rgb(70 110 255/.65),transparent 26%),repeating-linear-gradient(115deg,transparent 0 38px,rgb(255 255 255/.07) 38px 52px)}
+.liquid .card{border-radius:36px;background:linear-gradient(150deg,rgb(255 255 255/.16),rgb(255 255 255/.03) 45%,rgb(255 255 255/.09));backdrop-filter:blur(7px) saturate(180%);box-shadow:inset 0 1px 1px rgb(255 255 255/.65),inset 0 -1px 2px rgb(255 255 255/.25),0 10px 30px rgb(0 0 0/.3)}
+.liquid .barra{border-radius:999px}.liquid .repisa i{border-radius:999px}
+.liquid button{box-shadow:inset 0 1px 1px rgb(255 255 255/.6)}
+
+.spatial .lienzo{padding:34px;background:linear-gradient(160deg,#2a3150,#0f1220 70%)}
+.spatial .card{background:rgb(180 190 230/.14);backdrop-filter:blur(30px);box-shadow:0 30px 50px rgb(0 0 0/.5),inset 0 1px 0 rgb(255 255 255/.18);border-radius:30px}
+.spatial .card:hover{transform:translateY(-4px) scale(1.01)}.spatial .card{transition:transform .25s}
+
+.aurora .lienzo::before{background:radial-gradient(ellipse at 25% 30%,rgb(51 230 255/.45),transparent 40%),radial-gradient(ellipse at 75% 40%,rgb(60 220 160/.35),transparent 40%),radial-gradient(ellipse at 55% 75%,rgb(120 80 255/.5),transparent 42%);animation:deriva 12s ease-in-out infinite alternate}
+.aurora .card{background:rgb(15 18 32/.68)}
+
+.mesh .lienzo::before{background:conic-gradient(from 40deg,#2a6cff,#33e6ff,#8a4dff,#d94ddc,#2a6cff);filter:blur(60px);opacity:.75;animation:deriva 10s ease-in-out infinite alternate}
+.mesh .card{background:rgb(15 18 32/.74);backdrop-filter:blur(12px);border:1px solid rgb(255 255 255/.14)}
+
+.cine .lienzo{background:#05060c}
+.cine .lienzo::before{background:radial-gradient(circle at 50% 30%,rgb(90 100 255/.28),transparent 35%)}
+.cine .card{background:rgb(255 255 255/.045);backdrop-filter:blur(20px);border:1px solid rgb(255 255 255/.08)}
+
+@keyframes deriva{to{transform:translate(8%,6%) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<h1>Estilos tipo Glass</h1><p class="intro">La misma vista de Inventario en seis estilos, con los colores de MiTienda y datos de ejemplo. Son bocetos a partir de las descripciones del catálogo; la app no cambia.</p>
+<section id="glass" class="estilo glass"><div class="texto"><h2>1. Glassmorphism</h2><p>Vidrio esmerilado: desenfoque de fondo, borde fino claro y luces de color detrás.</p><p class="nota">Coste bajo · el más reconocible</p></div>
+<div class="lienzo"><div class="barra card"><span>Inventario</span><button class="principal">Nuevo producto</button></div>
+<div class="rejilla"><article class="card"><header><div><h3>Café molido 500 g</h3><p>Despensa</p></div><span class="ok">En stock</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>9 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article><article class="card alerta"><header><div><h3>Aceite de oliva 1 L</h3><p>Despensa</p></div><span class="bajo">⚠ Stock bajo</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>2 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article></div></div></section><section id="liquid" class="estilo liquid"><div class="texto"><h2>2. Liquid Glass</h2><p>El vidrio de Apple: brillo en los bordes, reflejo y formas de píldora. Aquí es una aproximación: sin refracción real.</p><p class="nota">Coste medio · más difícil de imitar en web</p></div>
+<div class="lienzo"><div class="barra card"><span>Inventario</span><button class="principal">Nuevo producto</button></div>
+<div class="rejilla"><article class="card"><header><div><h3>Café molido 500 g</h3><p>Despensa</p></div><span class="ok">En stock</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>9 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article><article class="card alerta"><header><div><h3>Aceite de oliva 1 L</h3><p>Despensa</p></div><span class="bajo">⚠ Stock bajo</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>2 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article></div></div></section><section id="spatial" class="estilo spatial"><div class="texto"><h2>3. Spatial UI (visionOS)</h2><p>Paneles translúcidos gruesos flotando con profundidad y sombra amplia.</p><p class="nota">Coste medio · muy legible</p></div>
+<div class="lienzo"><div class="barra card"><span>Inventario</span><button class="principal">Nuevo producto</button></div>
+<div class="rejilla"><article class="card"><header><div><h3>Café molido 500 g</h3><p>Despensa</p></div><span class="ok">En stock</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>9 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article><article class="card alerta"><header><div><h3>Aceite de oliva 1 L</h3><p>Despensa</p></div><span class="bajo">⚠ Stock bajo</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>2 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article></div></div></section><section id="aurora" class="estilo aurora"><div class="texto"><h2>4. Aurora UI</h2><p>Degradados grandes y lentos tipo aurora boreal; el panel queda casi limpio encima.</p><p class="nota">Coste bajo · el color manda</p></div>
+<div class="lienzo"><div class="barra card"><span>Inventario</span><button class="principal">Nuevo producto</button></div>
+<div class="rejilla"><article class="card"><header><div><h3>Café molido 500 g</h3><p>Despensa</p></div><span class="ok">En stock</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>9 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article><article class="card alerta"><header><div><h3>Aceite de oliva 1 L</h3><p>Despensa</p></div><span class="bajo">⚠ Stock bajo</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>2 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article></div></div></section><section id="mesh" class="estilo mesh"><div class="texto"><h2>5. Gradient Mesh</h2><p>Aurora más intensa e iridiscente, con varios colores mezclados.</p><p class="nota">Coste bajo · el que más compite con el rojo de alerta</p></div>
+<div class="lienzo"><div class="barra card"><span>Inventario</span><button class="principal">Nuevo producto</button></div>
+<div class="rejilla"><article class="card"><header><div><h3>Café molido 500 g</h3><p>Despensa</p></div><span class="ok">En stock</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>9 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article><article class="card alerta"><header><div><h3>Aceite de oliva 1 L</h3><p>Despensa</p></div><span class="bajo">⚠ Stock bajo</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>2 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article></div></div></section><section id="cine" class="estilo cine"><div class="texto"><h2>6. Modern Dark (Cinema)</h2><p>Negro profundo, luz ambiental tenue y vidrio muy discreto.</p><p class="nota">Coste medio · el más sobrio</p></div>
+<div class="lienzo"><div class="barra card"><span>Inventario</span><button class="principal">Nuevo producto</button></div>
+<div class="rejilla"><article class="card"><header><div><h3>Café molido 500 g</h3><p>Despensa</p></div><span class="ok">En stock</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>9 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article><article class="card alerta"><header><div><h3>Aceite de oliva 1 L</h3><p>Despensa</p></div><span class="bajo">⚠ Stock bajo</span></header>
+<div class="repisa"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<footer><strong>2 <small>unidades</small></strong><div><button aria-label="Quitar una">−</button><button aria-label="Sumar una">+</button></div></footer></article></div></div></section>
+</body></html>

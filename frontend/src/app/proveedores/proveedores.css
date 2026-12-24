@@ -1,0 +1,48 @@
+.proveedores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.esqueleto li {
+  height: 220px;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.tarjeta h2 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.telefono {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.etiquetas li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.tarjeta .acciones {
+  margin-top: auto;
+}

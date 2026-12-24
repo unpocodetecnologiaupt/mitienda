@@ -1,0 +1,11 @@
+.lista-productos {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 4px 2px;
+}
+
+.titulo-campo {
+  font-weight: 700;
+}

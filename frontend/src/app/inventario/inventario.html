@@ -1,0 +1,131 @@
+<header class="cabecera">
+  <div>
+    <h1 #titulo tabindex="-1">Inventario</h1>
+    @if (estado() === 'listo') {
+      <p class="resumen">
+        {{ productos().length }} {{ productos().length === 1 ? 'producto' : 'productos' }},
+        {{ porReponer() || 'ninguno' }} por reponer
+      </p>
+    }
+  </div>
+  @if (estado() === 'listo') {
+    <button type="button" class="boton principal" (click)="abrir({ tipo: 'crear' })">
+      Nuevo producto
+    </button>
+  }
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="solo-lector" role="status">Cargando productos…</p>
+    <ul class="productos esqueleto" aria-hidden="true">
+      @for (hueco of huecos; track hueco) {
+        <li class="vidrio"></li>
+      }
+    </ul>
+  }
+  @case ('error') {
+    <div class="mensaje" role="alert">
+      <h2>No se pudo cargar el inventario</h2>
+      <p>{{ errorCarga() }}</p>
+      <button type="button" class="boton" (click)="titulo.focus(); cargar()">Reintentar</button>
+    </div>
+  }
+  @case ('listo') {
+    @if (productos().length === 0) {
+      <div class="mensaje">
+        <h2>Todavía no hay productos</h2>
+        <p>Crea el primero con el botón «Nuevo producto».</p>
+      </div>
+    } @else {
+      <div class="barra">
+        <input
+          type="search"
+          aria-label="Buscar por nombre o SKU"
+          placeholder="Buscar por nombre o SKU"
+          [formControl]="busqueda"
+        />
+        <div class="filtros vidrio" role="group" aria-label="Filtrar productos">
+          <button type="button" [attr.aria-pressed]="!soloBajos()" (click)="filtrar(false)">
+            Todos
+          </button>
+          <button type="button" [attr.aria-pressed]="soloBajos()" (click)="filtrar(true)">
+            Stock bajo
+          </button>
+        </div>
+      </div>
+
+      <ul class="productos">
+        @for (producto of visibles(); track producto.id) {
+          <li>
+            <app-tarjeta-producto
+              [producto]="producto"
+              (mover)="mover(producto.id, $event)"
+              (ajustar)="abrir({ tipo: 'ajustar', producto })"
+              (editar)="abrir({ tipo: 'editar', producto })"
+            />
+          </li>
+        }
+      </ul>
+      <div role="status">
+        @if (visibles().length === 0) {
+          <p class="mensaje">Ningún producto coincide. Prueba con otro nombre o quita el filtro.</p>
+        }
+      </div>
+    }
+  }
+}
+
+<div class="aviso" aria-live="polite">
+  @if (aviso(); as actual) {
+    <div class="vidrio fuerte" [class.fallo]="actual.esError">
+      @if (actual.esError) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+        </svg>
+      }
+      <p>{{ actual.texto }}</p>
+      <button type="button" class="boton" (click)="aviso.set(null)">Cerrar</button>
+    </div>
+  }
+</div>
+
+@if (dialogo(); as abierto) {
+  @switch (abierto.tipo) {
+    @case ('crear') {
+      <app-dialogo titulo="Nuevo producto" (cerrado)="dialogo.set(null)">
+        <app-formulario-producto
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="crear($event)"
+          (cerrado)="dialogo.set(null)"
+        />
+      </app-dialogo>
+    }
+    @case ('editar') {
+      <app-dialogo titulo="Editar producto" (cerrado)="dialogo.set(null)">
+        <app-formulario-producto
+          [producto]="abierto.producto"
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="editar(abierto.producto.id, $event)"
+          (cerrado)="dialogo.set(null)"
+        />
+      </app-dialogo>
+    }
+    @case ('ajustar') {
+      <app-dialogo
+        [titulo]="'Ajustar stock de ' + abierto.producto.nombre"
+        (cerrado)="dialogo.set(null)"
+      >
+        <app-formulario-ajuste
+          [producto]="abierto.producto"
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="ajustar(abierto.producto.id, $event)"
+          (cerrado)="dialogo.set(null)"
+        />
+      </app-dialogo>
+    }
+  }
+}

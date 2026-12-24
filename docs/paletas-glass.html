@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiTienda: paletas glass</title>
+<style>
+@font-face {
+  font-family: Nunito;
+  src: url('../frontend/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: Nunito, system-ui, sans-serif; background: #08090f; color: #f2f4ff; padding: 24px; }
+h1 { font-size: 1.6rem; margin-bottom: 4px; }
+body > p { color: #c3c8e0; margin-bottom: 20px; }
+main { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+
+section {
+  position: relative; overflow: hidden; border-radius: 28px; padding: 22px;
+  background:
+    radial-gradient(circle at 15% 20%, var(--luz1), transparent 55%),
+    radial-gradient(circle at 90% 85%, var(--luz2), transparent 55%),
+    var(--fondo);
+}
+h2 { font-size: 1.25rem; }
+section > p { color: #dde1f5; font-size: .92rem; margin: 2px 0 16px; }
+
+.vidrio {
+  background: rgb(255 255 255 / .08);
+  border: 1px solid rgb(255 255 255 / .18);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .35);
+  border-radius: 22px;
+}
+.productos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+article { padding: 14px; }
+h3 { font-size: 1rem; }
+.repisa { display: flex; gap: 4px; align-items: flex-end; height: 44px; margin: 10px 0 8px; border-bottom: 3px solid rgb(255 255 255 / .25); }
+.repisa i { width: 12px; height: 32px; border-radius: 5px 5px 0 0; background: var(--acento); }
+.bajo .repisa i { background: var(--alerta); }
+.estado { font-size: .85rem; font-weight: 700; }
+.bajo .estado { color: var(--alerta); background: var(--fondo); border-radius: 10px; padding: 3px 8px; width: fit-content; }
+button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 10px 18px; margin-top: 14px; background: var(--acento); color: var(--fondo); }
+
+ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; font-size: .82rem; font-variant-numeric: tabular-nums; }
+li::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; background: var(--m); border: 1px solid rgb(255 255 255 / .35); }
+</style>
+</head>
+<body>
+<h1>Paletas estilo glass</h1>
+<p>Misma tarjeta de inventario en cuatro combinaciones. Los productos y cantidades son de muestra.</p>
+<main id="paletas"></main>
+<script>
+const paletas = [
+  ['1. Cian nocturno', 'Tus colores actuales, en vidrio. El cambio más pequeño.', '#0f1220', '#33e6ff', '#ff5a6e', '#1f4f8a', '#4a2a7a'],
+  ['2. Aurora', 'Menta sobre verdes y violetas. Fresca y tranquila.', '#0d1017', '#7cf5c4', '#ff7a8c', '#0f6b5c', '#46307f'],
+  ['3. Uva', 'Lavanda sobre ciruela. La más suave.', '#150f24', '#c9adff', '#ff8a66', '#6d2a78', '#2b3588'],
+  ['4. Ámbar ahumado', 'Cálida, con aire de tienda de barrio.', '#121214', '#ffc266', '#ff6b6b', '#7a4516', '#33475c'],
+];
+const producto = (nombre, n, bajo) => `<article class="vidrio${bajo ? ' bajo' : ''}"><h3>${nombre}</h3>
+  <div class="repisa" aria-hidden="true">${'<i></i>'.repeat(n)}</div>
+  <p class="estado">${n} en stock${bajo ? ' · Stock bajo' : ''}</p></article>`;
+document.querySelector('#paletas').innerHTML = paletas.map(([nombre, desc, fondo, acento, alerta, luz1, luz2]) => `
+  <section style="--fondo:${fondo};--acento:${acento};--alerta:${alerta};--luz1:${luz1};--luz2:${luz2}">
+    <h2>${nombre}</h2><p>${desc}</p>
+    <div class="productos">${producto('Cafetera', 8, false)}${producto('Taza', 2, true)}</div>
+    <button type="button">Nuevo producto</button>
+    <ul>${[['Fondo', fondo], ['Acento', acento], ['Alerta', alerta], ['Luz 1', luz1], ['Luz 2', luz2]]
+      .map(([k, v]) => `<li style="--m:${v}">${k} ${v}</li>`).join('')}</ul>
+  </section>`).join('');
+</script>
+</body>
+</html>

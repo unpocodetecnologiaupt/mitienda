@@ -1,0 +1,81 @@
+<header class="cabecera">
+  <div>
+    <h1>Asistente</h1>
+    <p class="resumen">Solo consulta tus datos: no crea, edita ni borra nada.</p>
+  </div>
+</header>
+
+<div class="chat">
+  @if (entradas().length === 0) {
+    <div class="mensaje">
+      <h2>Pregunta por tu tienda</h2>
+      <p>Puedo responder sobre productos, stock, pedidos, envíos y devoluciones. Por ejemplo:</p>
+      <ul class="ejemplos">
+        @for (ejemplo of ejemplos; track ejemplo) {
+          <li>
+            <button type="button" class="boton" (click)="preguntarEjemplo(ejemplo)">
+              {{ ejemplo }}
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div #lista class="lista" role="log" aria-label="Conversación" tabindex="0">
+    <ol>
+      @for (entrada of entradas(); track entrada.id) {
+        <li class="burbuja vidrio" [class.propia]="entrada.rol === 'usuario'">
+          <p class="autor">{{ entrada.rol === 'usuario' ? 'Tú' : 'Asistente' }}</p>
+          <p class="texto" [textContent]="entrada.texto"></p>
+          @if (entrada.consultas.length > 0) {
+            <div class="consultas">
+              <p>Datos consultados:</p>
+              <ul>
+                @for (consulta of entrada.consultas; track $index) {
+                  <li>{{ consulta }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  </div>
+
+  <p class="espera" role="status">
+    @if (esperando()) {
+      El asistente está respondiendo…
+    }
+  </p>
+
+  @if (fallo(); as actual) {
+    <div class="fallo vidrio" role="alert">
+      <h2>{{ actual.titulo }}</h2>
+      <p>{{ actual.detalle }}</p>
+      <button type="button" class="boton" (click)="reintentar()">Reintentar</button>
+    </div>
+  }
+
+  <form (submit)="$event.preventDefault(); enviar()">
+    <div class="campo">
+      <label for="pregunta">Tu pregunta</label>
+      <textarea
+        #campo
+        id="pregunta"
+        rows="2"
+        aria-describedby="ayuda-pregunta"
+        [formControl]="pregunta"
+        (keydown)="teclear($event)"
+      ></textarea>
+      <p id="ayuda-pregunta" class="ayuda">Intro envía; Mayús+Intro añade una línea.</p>
+    </div>
+    <button
+      type="submit"
+      class="boton principal"
+      [attr.aria-disabled]="esperando() || texto().trim() === ''"
+    >
+      Enviar
+    </button>
+  </form>
+</div>

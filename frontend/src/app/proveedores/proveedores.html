@@ -1,0 +1,133 @@
+<header class="cabecera">
+  <div>
+    <h1>Proveedores</h1>
+    @if (estado() === 'listo') {
+      <p class="resumen">
+        {{ proveedores().length }} {{ proveedores().length === 1 ? 'proveedor' : 'proveedores' }}
+      </p>
+    }
+  </div>
+  @if (estado() === 'listo') {
+    <button type="button" class="boton principal" (click)="abrir({ tipo: 'crear' })">
+      Nuevo proveedor
+    </button>
+  }
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="solo-lector" role="status">Cargando proveedores…</p>
+    <ul class="proveedores esqueleto" aria-hidden="true">
+      @for (hueco of huecos; track hueco) {
+        <li class="vidrio"></li>
+      }
+    </ul>
+  }
+  @case ('error') {
+    <div class="mensaje" role="alert">
+      <h2>No se pudieron cargar los proveedores</h2>
+      <p>{{ errorCarga() }}</p>
+      <button type="button" class="boton" (click)="cargar()">Reintentar</button>
+    </div>
+  }
+  @case ('listo') {
+    @if (proveedores().length === 0) {
+      <div class="mensaje">
+        <h2>Todavía no hay proveedores</h2>
+        <p>Crea el primero con el botón «Nuevo proveedor».</p>
+      </div>
+    } @else {
+      <ul class="proveedores">
+        @for (proveedor of proveedores(); track proveedor.id) {
+          <li class="vidrio tarjeta">
+            <h2>{{ proveedor.nombre }}</h2>
+            <p class="telefono">{{ proveedor.telefono }}</p>
+            @if (proveedor.productos.length === 0) {
+              <p class="ayuda">No surte productos todavía.</p>
+            } @else {
+              <p class="ayuda">Surte:</p>
+              <ul class="etiquetas">
+                @for (producto of proveedor.productos; track producto.id) {
+                  <li>{{ producto.nombre }}</li>
+                }
+              </ul>
+            }
+            <div class="acciones">
+              <button type="button" class="boton" (click)="abrir({ tipo: 'editar', proveedor })">
+                Editar<span class="solo-lector"> a {{ proveedor.nombre }}</span>
+              </button>
+              <button type="button" class="boton peligro" (click)="abrir({ tipo: 'borrar', proveedor })">
+                Borrar<span class="solo-lector"> a {{ proveedor.nombre }}</span>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+}
+
+<div class="aviso" aria-live="polite">
+  @if (aviso(); as actual) {
+    <div class="vidrio fuerte" [class.fallo]="actual.esError">
+      @if (actual.esError) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+        </svg>
+      }
+      <p>{{ actual.texto }}</p>
+      <button type="button" class="boton" (click)="aviso.set(null)">Cerrar</button>
+    </div>
+  }
+</div>
+
+@if (dialogo(); as abierto) {
+  @switch (abierto.tipo) {
+    @case ('crear') {
+      <app-dialogo titulo="Nuevo proveedor" (cerrado)="cerrarDialogo()">
+        <app-formulario-proveedor
+          [productos]="productos()"
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="crear($event)"
+          (cerrado)="cerrarDialogo()"
+        />
+      </app-dialogo>
+    }
+    @case ('editar') {
+      <app-dialogo titulo="Editar proveedor" (cerrado)="cerrarDialogo()">
+        <app-formulario-proveedor
+          [proveedor]="abierto.proveedor"
+          [productos]="productos()"
+          [error]="errorDialogo()"
+          [guardando]="guardando()"
+          (guardar)="editar(abierto.proveedor.id, $event)"
+          (cerrado)="cerrarDialogo()"
+        />
+      </app-dialogo>
+    }
+    @case ('borrar') {
+      <app-dialogo [titulo]="'Borrar ' + abierto.proveedor.nombre" (cerrado)="cerrarDialogo()">
+        <div class="formulario">
+          <p>
+            Se borra el proveedor y su lista de productos. Los productos del inventario no cambian.
+          </p>
+          @if (errorDialogo(); as texto) {
+            <p class="error" role="alert">{{ texto }}</p>
+          }
+          <div class="acciones">
+            <button type="button" class="boton" (click)="cerrarDialogo()">Cancelar</button>
+            <button
+              type="button"
+              class="boton peligro"
+              [attr.aria-disabled]="guardando()"
+              (click)="borrar(abierto.proveedor)"
+            >
+              {{ guardando() ? 'Borrando…' : 'Borrar' }}
+            </button>
+          </div>
+        </div>
+      </app-dialogo>
+    }
+  }
+}

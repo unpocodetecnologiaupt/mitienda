@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiTienda: diseño Suave</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&amp;display=swap">
+<style>
+:root {
+  --fondo: #0f1220; --acento: #33e6ff; --alerta: #ff5a6e;
+  --sup: #171b2d; --alto: #232941; --borde: #69738f; --texto: #e8ebf5; --suave: #a3abc4;
+  --activo: #14394a; --alerta-fondo: #3d2036; --alerta-texto: #ff8493; --unidad: #8e98b8; --repisa: #4b546f;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 500 16px/1.4 Nunito, system-ui, sans-serif; }
+h1, h2, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+.app { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+aside { margin: 20px 0 20px 20px; padding: 26px 14px; background: var(--sup); border-radius: 28px; }
+.marca { font-size: 22px; font-weight: 800; padding: 0 14px 24px; }
+nav { display: flex; flex-direction: column; gap: 6px; }
+nav button { display: flex; align-items: center; gap: 13px; padding: 12px 16px; border-radius: 999px; color: var(--suave); font-weight: 700; text-align: left; }
+nav button:hover { background: var(--alto); color: var(--texto); }
+nav button[aria-current] { background: var(--activo); color: var(--acento); }
+svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+main { min-width: 0; padding: 36px 36px 36px 32px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; padding-bottom: 26px; }
+h1 { font-size: 34px; font-weight: 800; line-height: 1.2; }
+.res, .suave { color: var(--suave); }
+.pri { background: var(--acento); color: var(--fondo); font-weight: 800; white-space: nowrap; border-radius: 999px; padding: 13px 24px; }
+.pri:hover { background: #7aefff; }
+input { background: var(--sup); border: 1px solid var(--borde); border-radius: 999px; padding: 12px 20px; min-width: 0; }
+input::placeholder { color: var(--suave); opacity: 1; }
+
+.barra { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding-bottom: 20px; }
+.barra input { flex: 1 1 220px; max-width: 380px; }
+.filtros { display: flex; background: var(--sup); border-radius: 999px; padding: 5px; }
+.filtros button { border-radius: 999px; padding: 8px 18px; min-height: 40px; color: var(--suave); font-weight: 700; }
+.filtros button[aria-pressed="true"] { background: var(--activo); color: var(--acento); }
+
+/* Inventario: cada bloque es una unidad; los huecos punteados, lo que falta para el mínimo */
+.productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.producto { background: var(--sup); border-radius: 28px; padding: 20px; display: flex; flex-direction: column; }
+.repisa { height: 134px; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; gap: 4px; padding: 0 4px 5px; border-bottom: 5px solid var(--repisa); border-radius: 0 0 4px 4px; }
+.u { width: 14px; height: 14px; border-radius: 5px; background: var(--unidad); }
+.bajo .u { background: var(--alerta); }
+.bajo .u.falta { background: none; border: 1.5px dashed var(--alerta); }
+.inactivo .u { background: var(--repisa); }
+.producto h2 { font-size: 17px; font-weight: 800; line-height: 1.25; padding-top: 14px; }
+.datos { color: var(--suave); font-size: 14px; padding: 2px 0 14px; }
+.stock { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; }
+.stock button { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--alto); font-size: 20px; font-weight: 700; }
+.stock button:hover { background: #323a59; color: var(--acento); }
+.stock div { text-align: center; line-height: 1.1; }
+.stock b { display: block; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stock span { color: var(--suave); font-size: 13px; }
+
+.e { display: inline-flex; align-items: center; align-self: flex-start; gap: 7px; white-space: nowrap; border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 700; background: var(--alto); color: #c9cfe2; }
+.e svg { width: 16px; height: 16px; }
+.e.mal { background: var(--alerta-fondo); color: var(--alerta-texto); }
+.e.off { background: none; color: var(--suave); padding-left: 0; }
+
+.tabla { background: var(--sup); border-radius: 28px; padding: 12px; }
+.fila { display: grid; align-items: center; column-gap: 20px; padding: 0 16px; min-height: 60px; border-radius: 18px; }
+.fila:not(.cab):hover { background: var(--alto); }
+.fila:hover .e:not(.mal, .off) { background: #323a59; }
+.cab { min-height: 40px; font-size: 14px; color: var(--suave); }
+.ped { grid-template-columns: 52px minmax(0, 1fr) 120px 218px 100px; }
+.env { grid-template-columns: 120px minmax(0, 1fr) 218px 200px; }
+.nom { font-weight: 700; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.env .pri { padding: 9px 18px; font-size: 15px; }
+
+.chat { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-height: 340px; background: var(--sup); border-radius: 28px; padding: 24px; }
+.m { max-width: 62ch; padding: 12px 20px; border-radius: 22px 22px 22px 6px; background: var(--alto); overflow-wrap: anywhere; }
+.m.yo { align-self: flex-end; background: var(--activo); border-radius: 22px 22px 6px 22px; }
+.sug { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 0; }
+.sug button { background: var(--alto); border-radius: 999px; padding: 10px 18px; font-weight: 700; }
+.sug button:hover { color: var(--acento); }
+form { display: flex; gap: 12px; }
+form input { flex: 1; }
+.vacio { color: var(--suave); padding: 28px 0; }
+
+@media (max-width: 1000px) and (min-width: 701px) {
+  .app { grid-template-columns: 200px minmax(0, 1fr); }
+  .fec { display: none; }
+  .ped { grid-template-columns: 40px minmax(0, 1fr) 218px 90px; }
+  .env { grid-template-columns: 90px minmax(0, 1fr) 190px 190px; column-gap: 12px; }
+}
+@media (max-width: 700px) {
+  .app { display: block; }
+  aside { margin: 10px; padding: 14px 8px 8px; border-radius: 24px; }
+  .marca { padding: 0 10px 10px; }
+  nav { flex-direction: row; gap: 2px; }
+  nav button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 8px 2px; font-size: 12.5px; border-radius: 18px; }
+  main { padding: 14px 14px 24px; }
+  h1 { font-size: 29px; }
+  .barra input { max-width: none; flex-basis: 100%; }
+  .repisa { height: auto; min-height: 40px; }
+  .tabla { padding: 6px; border-radius: 24px; }
+  .cab, .fec, .de { display: none; }
+  .fila { padding: 11px 10px; column-gap: 12px; row-gap: 5px; }
+  .ped { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .ped .est { grid-area: 2 / 2; }
+  .ped .num { grid-area: 1 / 3 / 3; }
+  .env { grid-template-columns: minmax(0, 1fr) auto; }
+  .env .est { grid-area: 2 / 1; }
+  .env .acc { grid-area: 1 / 2 / 3; }
+  .env .pri { padding: 11px 14px; font-size: 14px; }
+  form .pri { padding: 12px 18px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="marca">MiTienda</div>
+    <nav aria-label="Principal">
+      <button type="button" data-ir="inventario" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M3 20h18M5 9V4h5v5M13 9V5h5v4M6 20v-6h6v6M15 20v-4h4v4"/></svg>Inventario</button>
+      <button type="button" data-ir="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</button>
+      <button type="button" data-ir="envios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Envíos</button>
+      <button type="button" data-ir="asistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Asistente</button>
+    </nav>
+  </aside>
+  <main>
+    <section id="inventario" aria-label="Inventario">
+      <header><div><h1>Inventario</h1><p class="res" id="res-inv"></p></div><button type="button" class="pri">Nuevo producto</button></header>
+      <div class="barra">
+        <input type="search" id="buscar" aria-label="Buscar producto" placeholder="Buscar por nombre o SKU">
+        <div class="filtros" role="group" aria-label="Filtrar">
+          <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button type="button" data-filtro="bajos" aria-pressed="false">Stock bajo</button>
+        </div>
+      </div>
+      <div class="productos" id="productos"></div>
+      <p class="vacio" id="vacio" hidden>Ningún producto coincide. Prueba con otro nombre o quita el filtro.</p>
+    </section>
+
+    <section id="pedidos" aria-label="Pedidos" hidden>
+      <header><div><h1>Pedidos</h1><p class="res" id="res-ped"></p></div><button type="button" class="pri">Nuevo pedido</button></header>
+      <div class="tabla" role="table" aria-label="Pedidos" id="lista-ped"></div>
+    </section>
+
+    <section id="envios" aria-label="Envíos" hidden>
+      <header><div><h1 tabindex="-1" id="titulo-env">Envíos</h1><p class="res" id="res-env" role="status"></p></div></header>
+      <div class="tabla" role="table" aria-label="Envíos" id="lista-env"></div>
+    </section>
+
+    <section id="asistente" aria-label="Asistente" hidden>
+      <header><div><h1>Asistente</h1><p class="res">Consulta tus datos. No puede modificarlos.</p></div></header>
+      <div class="chat" role="log" id="chat"><p class="m">Hola. Elige una pregunta para empezar.</p></div>
+      <div class="sug" id="sug"></div>
+      <form id="preguntar"><input id="pregunta" aria-label="Tu pregunta" placeholder="Escribe una pregunta" autocomplete="off"><button type="submit" class="pri">Enviar</button></form>
+    </section>
+  </main>
+</div>
+
+<script>
+// Datos ficticios. Nada se guarda: al recargar vuelve al inicio.
+const $ = id => document.getElementById(id);
+const TRI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01"/></svg>';
+const productos = [
+  ['Termo de acero 750 ml', 'TER-750', '$459.00', 5, 0, true],
+  ['Prensa francesa 1 L', 'PRE-100', '$549.00', 4, 2, true],
+  ['Taza de cerámica', 'TAZ-001', '$125.00', 5, 5, true],
+  ['Azúcar mascabado 1 kg', 'AZU-001', '$65.00', 15, 40, true],
+  ['Báscula digital', 'BAS-001', '$389.00', 4, 12, true],
+  ['Café molido 500 g', 'CAF-500', '$189.00', 10, 24, true],
+  ['Filtros de papel (100)', 'FIL-100', '$89.00', 20, 60, true],
+  ['Molino manual', 'MOL-001', '$729.00', 3, 8, true],
+  ['Té verde 100 g', 'TEV-100', '$139.00', 10, 31, true],
+  ['Jarra térmica (descontinuada)', 'JAR-001', '$619.00', 3, 1, false],
+].map(([nombre, sku, precio, minimo, stock, activo]) => ({ nombre, sku, precio, minimo, stock, activo }));
+const pedidos = [
+  [8, 'Hugo Ejemplo', '19 dic 2026', '$1,168.00', 'Pendiente'],
+  [7, 'Gloria Ejemplo', '17 dic 2026', '$756.00', 'Pendiente'],
+  [6, 'Fabio Ejemplo', '12 dic 2026', '$130.00', 'Cancelado'],
+  [5, 'Elena Ejemplo', '10 dic 2026', '$417.00', 'Cancelación en proceso'],
+  [4, 'Diego Ejemplo', '8 dic 2026', '$549.00', 'Pendiente'],
+  [3, 'Carla Ejemplo', '5 dic 2026', '$834.00', 'Parcialmente enviado'],
+  [2, 'Bruno Ejemplo', '3 dic 2026', '$729.00', 'Enviado'],
+  [1, 'Ana Ejemplo', '1 dic 2026', '$503.00', 'Entregado'],
+].map(([id, cliente, fecha, total, estado]) => ({ id, cliente, fecha, total, estado }));
+const envios = [
+  ['SIM-0005', 'Pedido 5, Elena Ejemplo', 'Devolución en tránsito'],
+  ['SIM-0004', 'Pedido 4, Diego Ejemplo', 'Preparando'],
+  ['SIM-0003', 'Pedido 3, Carla Ejemplo', 'En tránsito'],
+  ['SIM-0002', 'Pedido 2, Bruno Ejemplo', 'Con problema'],
+  ['SIM-0001', 'Pedido 1, Ana Ejemplo', 'Entregado'],
+].map(([guia, pedido, estado]) => ({ guia, pedido, estado }));
+
+const esBajo = p => p.activo && p.stock <= p.minimo;
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a.at(-1);
+const pastilla = (texto, tipo = '') => `<span class="e ${tipo}">${tipo === 'mal' ? TRI : ''}${texto}</span>`;
+
+// Inventario
+let filtro = 'todos';
+for (const p of productos) {
+  p.el = document.createElement('article');
+  p.el.innerHTML = `<div class="repisa" aria-hidden="true"></div>
+    <h2>${p.nombre}</h2><p class="datos">${p.sku} · ${p.precio}</p>
+    <div class="stock"><button type="button" aria-label="Restar uno a ${p.nombre}">−</button>
+    <div><b aria-live="polite"></b><span>mínimo ${p.minimo}</span></div>
+    <button type="button" aria-label="Sumar uno a ${p.nombre}">+</button></div><span></span>`;
+  const [menos, mas] = p.el.querySelectorAll('button');
+  menos.onclick = () => { p.stock = Math.max(0, p.stock - 1); pintarProducto(p); };
+  mas.onclick = () => { p.stock++; pintarProducto(p); };
+  $('productos').append(p.el);
+  pintarProducto(p);
+}
+function pintarProducto(p) {
+  const bajo = esBajo(p);
+  p.el.className = 'producto' + (bajo ? ' bajo' : p.activo ? '' : ' inactivo');
+  // Hasta 70 bloques: es lo que cabe en la repisa; el número siempre da la cantidad exacta.
+  p.el.querySelector('.repisa').innerHTML = '<i class="u"></i>'.repeat(Math.min(p.stock, 70))
+    + '<i class="u falta"></i>'.repeat(bajo ? p.minimo - p.stock : 0);
+  p.el.querySelector('b').textContent = p.stock;
+  p.el.lastElementChild.outerHTML = !p.activo ? pastilla('Inactivo', 'off')
+    : bajo ? pastilla(p.stock ? 'Stock bajo' : 'Agotado', 'mal') : pastilla('En orden');
+  const n = productos.filter(esBajo).length;
+  $('res-inv').textContent = `${productos.length} productos, ${n || 'ninguno'} por reponer`;
+}
+// Se filtra al buscar o cambiar de filtro, no al ajustar stock: así la tarjeta no desaparece bajo el cursor.
+function filtrar() {
+  const q = norm($('buscar').value.trim());
+  for (const p of productos) p.el.hidden = !((filtro === 'todos' || esBajo(p)) && norm(p.nombre + ' ' + p.sku).includes(q));
+  $('vacio').hidden = productos.some(p => !p.el.hidden);
+}
+$('buscar').oninput = filtrar;
+const botonesFiltro = document.querySelectorAll('[data-filtro]');
+botonesFiltro.forEach(b => b.onclick = () => {
+  filtro = b.dataset.filtro;
+  botonesFiltro.forEach(x => x.setAttribute('aria-pressed', x === b));
+  filtrar();
+});
+
+// Pedidos y envíos
+const cab = (tipo, cols) => `<div role="row" class="fila cab ${tipo}">` + cols.map(([t, c]) => `<div role="columnheader" class="${c}">${t}</div>`).join('') + '</div>';
+function pintarTablas() {
+  $('lista-ped').innerHTML = cab('ped', [['N.º', ''], ['Cliente', ''], ['Fecha', 'fec'], ['Estado', ''], ['Total', 'num']])
+    + pedidos.map(o => `<div role="row" class="fila ped"><div role="cell" class="suave">${o.id}</div><div role="cell" class="nom">${o.cliente}</div><div role="cell" class="suave fec">${o.fecha}</div><div role="cell" class="est">${pastilla(o.estado, o.estado === 'Cancelado' ? 'off' : '')}</div><div role="cell" class="num">${o.total}</div></div>`).join('');
+  $('res-ped').textContent = `${pedidos.length} pedidos, ${pedidos.filter(o => o.estado === 'Pendiente').length} pendientes`;
+  $('lista-env').innerHTML = cab('env', [['Guía', ''], ['Pedido', ''], ['Estado', ''], ['Recepción', '']])
+    + envios.map(e => `<div role="row" class="fila env"><div role="cell" class="nom">${e.guia}</div><div role="cell" class="suave de">${e.pedido}</div><div role="cell" class="est">${pastilla(e.estado, e.estado === 'Con problema' ? 'mal' : e.estado === 'Devuelto' ? 'off' : '')}</div><div role="cell" class="acc">${e.estado === 'Devolución en tránsito' ? '<button type="button" class="pri" id="recibir">Confirmar recepción</button>' : ''}</div></div>`).join('');
+}
+pintarTablas();
+$('res-env').textContent = '5 envíos, 1 con problema y 1 devolución por recibir';
+$('recibir').onclick = () => {
+  envios[0].estado = 'Devuelto';
+  pedidos.find(o => o.id === 5).estado = 'Cancelado';
+  const te = productos.find(p => p.sku === 'TEV-100');
+  te.stock += 3;
+  pintarProducto(te);
+  pintarTablas();
+  $('res-env').textContent = 'Recepción confirmada: 3 de Té verde 100 g volvieron al stock';
+  $('titulo-env').focus();
+};
+
+// Asistente
+const respuestas = {
+  '¿Qué debo reponer?': () => {
+    const b = productos.filter(esBajo);
+    return b.length ? 'Por reponer: ' + lista(b.map(p => `${p.nombre} (quedan ${p.stock}, mínimo ${p.minimo})`)) + '.' : 'Nada por ahora: todo está sobre su mínimo.';
+  },
+  '¿Qué pedidos están pendientes?': () => {
+    const p = pedidos.filter(o => o.estado === 'Pendiente');
+    return `Hay ${p.length} pendientes: ` + lista(p.map(o => `el ${o.id} de ${o.cliente}`)) + '.';
+  },
+  '¿Hay envíos con problemas?': () => 'Sí, uno: SIM-0002, del pedido 2 de Bruno Ejemplo.',
+};
+function mensaje(texto, clase) {
+  const m = document.createElement('p');
+  m.className = clase;
+  m.textContent = texto;
+  $('chat').append(m);
+}
+function preguntar(texto) {
+  mensaje(texto, 'm yo');
+  mensaje(Object.hasOwn(respuestas, texto) ? respuestas[texto]() : 'En este diseño solo tienen respuesta las preguntas sugeridas.', 'm');
+}
+for (const texto of Object.keys(respuestas)) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = texto;
+  b.onclick = () => preguntar(texto);
+  $('sug').append(b);
+}
+$('preguntar').onsubmit = e => {
+  e.preventDefault();
+  const t = $('pregunta').value.trim();
+  if (t) { preguntar(t); $('pregunta').value = ''; }
+};
+
+// Navegación
+const nav = document.querySelectorAll('[data-ir]');
+nav.forEach(b => b.onclick = () => nav.forEach(x => {
+  $(x.dataset.ir).hidden = x !== b;
+  if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+}));
+</script>
+</body>
+</html>

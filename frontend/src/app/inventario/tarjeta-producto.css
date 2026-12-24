@@ -1,0 +1,127 @@
+article {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.repisa {
+  /* 6 filas: caben las 70 unidades en la tarjeta más angosta. */
+  height: 96px;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  gap: 3px;
+  padding: 0 4px 5px;
+  border-bottom: 5px solid var(--repisa);
+  border-radius: 0 0 4px 4px;
+}
+
+.unidad {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--unidad);
+}
+
+.inactivo .unidad {
+  background: var(--repisa);
+}
+
+.bajo .unidad {
+  background: var(--alerta);
+}
+
+.bajo .unidad.falta {
+  background: none;
+  border: 1.5px dashed var(--alerta);
+}
+
+h2 {
+  padding-top: 14px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.datos {
+  padding: 2px 0 14px;
+  color: var(--texto-suave);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.stock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-bottom: 14px;
+}
+
+.stock button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--control);
+  display: grid;
+  place-items: center;
+}
+
+.stock button:not([aria-disabled='true']):hover {
+  background: var(--control-hover);
+  color: var(--acento);
+}
+
+.stock div {
+  text-align: center;
+  line-height: 1.1;
+}
+
+.stock b {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.bajo .stock b {
+  color: var(--alerta);
+}
+
+.stock span {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.bajo .estado {
+  background: var(--alerta-fondo);
+  color: var(--alerta-texto);
+}
+
+.inactivo .estado {
+  padding-left: 0;
+  background: none;
+  color: var(--texto-suave);
+}
+
+.botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.botones .boton {
+  padding: 8px;
+}
+
+@media (max-width: 700px) {
+  .repisa {
+    height: auto;
+    min-height: 40px;
+  }
+}

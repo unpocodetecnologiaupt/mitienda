@@ -1,0 +1,270 @@
+<header class="cabecera">
+  <div>
+    <h1 #titulo tabindex="-1">Envíos</h1>
+    @if (estado() === 'listo') {
+      <p class="resumen">
+        Actualizado a las {{ actualizado() }}
+        @if (sinActualizar()) {
+          · No se pudo actualizar; se muestran los últimos datos.
+        }
+      </p>
+    }
+  </div>
+  @if (estado() === 'listo') {
+    <button type="button" class="boton principal" (click)="abrir({ tipo: 'crear' })">
+      Crear envío
+    </button>
+  }
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <p class="solo-lector" role="status">Cargando los envíos…</p>
+    <ul class="tarjetas esqueleto" aria-hidden="true">
+      @for (hueco of [1, 2, 3]; track hueco) {
+        <li class="vidrio"></li>
+      }
+    </ul>
+  }
+  @case ('no-disponible') {
+    <div class="mensaje">
+      <h2>Envíos no disponibles</h2>
+      <p>Los envíos aún no están disponibles en el servidor.</p>
+      <button type="button" class="boton" (click)="reintentar()">Reintentar</button>
+    </div>
+  }
+  @case ('error') {
+    <div class="mensaje" role="alert">
+      <h2>No se pudieron cargar los envíos</h2>
+      <p>{{ errorCarga() }}</p>
+      <button type="button" class="boton" (click)="reintentar()">Reintentar</button>
+    </div>
+  }
+  @case ('listo') {
+    @if (envios().length === 0) {
+      <div class="mensaje">
+        <h2>Todavía no hay envíos</h2>
+        <p>Crea un envío para un pedido con unidades por enviar.</p>
+      </div>
+    } @else {
+      <section aria-labelledby="titulo-envios">
+        <div class="barra">
+          <h2 id="titulo-envios">Envíos</h2>
+          <label>
+            Estado
+            <select (change)="filtrar($event)">
+              <option value="todos" [selected]="filtro() === 'todos'">Todos</option>
+              @for (opcion of filtros; track opcion) {
+                <option [value]="opcion" [selected]="filtro() === opcion">
+                  {{ etiquetas[opcion] }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+        <ul class="tarjetas">
+          @for (envio of visibles(); track envio.id) {
+            <li class="vidrio">
+              <h3>{{ envio.guia ?? 'Guía pendiente' }}</h3>
+              <p class="pedido">Pedido n.º {{ envio.pedido_id }}</p>
+              @if (envio.costo_centavos !== null) {
+                <p>
+                  Costo ${{ precio(envio.costo_centavos) }}
+                  @if (envio.entrega_estimada; as entrega) {
+                    · entrega estimada {{ fecha(entrega) }}
+                  }
+                </p>
+              }
+              @if (envio.guia !== null) {
+                <app-rastreo-envio [id]="envio.id" />
+              }
+              <ul class="lineas">
+                @for (linea of envio.lineas; track linea.producto_id) {
+                  <li>{{ linea.cantidad }} × {{ linea.nombre }}</li>
+                }
+              </ul>
+              <span class="estado" [class.problema]="envio.estado === 'con_problema'">
+                @if (envio.estado === 'con_problema') {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+                  </svg>
+                }
+                {{ etiquetas[envio.estado] }}
+              </span>
+              @if (permitida('cancelar', envio)) {
+                <button
+                  type="button"
+                  class="boton destructivo"
+                  [attr.aria-label]="'Cancelar envío ' + nombre(envio)"
+                  (click)="abrir({ tipo: 'accion', accion: 'cancelar', id: envio.id })"
+                >
+                  Cancelar envío
+                </button>
+              }
+              @if (permitida('devolver', envio)) {
+                <button
+                  type="button"
+                  class="boton destructivo"
+                  [attr.aria-label]="'Solicitar devolución del envío ' + nombre(envio)"
+                  (click)="abrir({ tipo: 'accion', accion: 'devolver', id: envio.id })"
+                >
+                  Solicitar devolución
+                </button>
+              }
+            </li>
+          }
+        </ul>
+        @if (visibles().length === 0) {
+          <p class="mensaje" role="status">No hay envíos con este filtro.</p>
+        }
+      </section>
+
+      <section aria-labelledby="titulo-devoluciones">
+        <div class="barra">
+          <h2 id="titulo-devoluciones">Devoluciones en tránsito</h2>
+        </div>
+        <ul class="tarjetas">
+          @for (envio of devoluciones(); track envio.id) {
+            <li class="vidrio">
+              <h3>{{ envio.guia ?? 'Guía pendiente' }}</h3>
+              <p class="pedido">Pedido n.º {{ envio.pedido_id }}</p>
+              @if (envio.costo_centavos !== null) {
+                <p>
+                  Costo ${{ precio(envio.costo_centavos) }}
+                  @if (envio.entrega_estimada; as entrega) {
+                    · entrega estimada {{ fecha(entrega) }}
+                  }
+                </p>
+              }
+              @if (envio.guia !== null) {
+                <app-rastreo-envio [id]="envio.id" />
+              }
+              <ul class="lineas">
+                @for (linea of envio.lineas; track linea.producto_id) {
+                  <li>{{ linea.cantidad }} × {{ linea.nombre }}</li>
+                }
+              </ul>
+              <span class="estado">
+                {{
+                  envio.llegada_informada
+                    ? 'El proveedor informa que llegó'
+                    : 'El proveedor aún no informa la llegada'
+                }}
+              </span>
+              <button
+                type="button"
+                class="boton"
+                [attr.aria-label]="'Confirmar recepción del envío ' + nombre(envio)"
+                (click)="abrir({ tipo: 'accion', accion: 'confirmar', id: envio.id })"
+              >
+                Confirmar recepción
+              </button>
+            </li>
+          }
+        </ul>
+        @if (devoluciones().length === 0) {
+          <p class="mensaje">No hay devoluciones en tránsito.</p>
+        }
+      </section>
+    }
+  }
+}
+
+@if (dialogo(); as abierto) {
+  @switch (abierto.tipo) {
+    @case ('crear') {
+      <app-dialogo titulo="Crear envío" (cerrado)="cerrar()">
+        <app-formulario-envio
+          [envios]="envios()"
+          [guardando]="guardando()"
+          [error]="errorDialogo()"
+          (creado)="crear($event)"
+          (cerrado)="cerrar()"
+        />
+      </app-dialogo>
+    }
+    @case ('accion') {
+      @if (abierto.tipo === 'accion') {
+        <app-dialogo [titulo]="acciones[abierto.accion].titulo" (cerrado)="cerrar()">
+          <div class="formulario">
+            @if (elegido(); as envio) {
+              <p>Envío {{ nombre(envio) }} del pedido n.º {{ envio.pedido_id }}.</p>
+              @if (!permitida(abierto.accion, envio)) {
+                <p role="alert">
+                  El envío cambió de estado ({{ etiquetas[envio.estado] }}) y ya no admite esta
+                  acción.
+                </p>
+              } @else {
+                @switch (abierto.accion) {
+                  @case ('cancelar') {
+                    <p>Se pedirá al proveedor que cancele el envío.</p>
+                  }
+                  @case ('devolver') {
+                    <p>Se pedirá al proveedor que devuelva el envío al almacén.</p>
+                  }
+                  @case ('confirmar') {
+                    <p>Se confirman todas las unidades del envío ({{ unidades(envio) }}):</p>
+                    <ul>
+                      @for (linea of envio.lineas; track linea.producto_id) {
+                        <li>{{ linea.cantidad }} × {{ linea.nombre }}</li>
+                      }
+                    </ul>
+                    <p>
+                      Si el pedido está cancelado, las unidades vuelven al stock. Si sigue vigente,
+                      no suman stock: quedan disponibles para otro envío.
+                    </p>
+                    @if (!envio.llegada_informada) {
+                      <p class="advertencia">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+                        </svg>
+                        Atención: el proveedor aún no informa la llegada. Confirma solo si ya tienes
+                        las unidades en el almacén.
+                      </p>
+                    }
+                  }
+                }
+              }
+            } @else {
+              <p role="alert">El envío ya no está en la lista.</p>
+            }
+            @if (errorDialogo(); as texto) {
+              <p class="error" role="alert">{{ texto }}</p>
+            }
+            <div class="acciones">
+              <button type="button" class="boton" (click)="cerrar()">Volver</button>
+              @if (elegido(); as envio) {
+                @if (permitida(abierto.accion, envio)) {
+                  <button
+                    type="button"
+                    class="boton"
+                    [class.principal]="abierto.accion === 'confirmar'"
+                    [class.peligro]="abierto.accion !== 'confirmar'"
+                    [attr.aria-disabled]="guardando()"
+                    (click)="ejecutar(abierto.accion, envio.id)"
+                  >
+                    {{ guardando() ? 'Enviando…' : 'Sí, ' + minuscula(abierto.accion) }}
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        </app-dialogo>
+      }
+    }
+  }
+}
+
+<div class="aviso" aria-live="polite">
+  @if (aviso(); as mensaje) {
+    <div class="vidrio fuerte" [class.fallo]="mensaje.esError">
+      @if (mensaje.esError) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
+        </svg>
+      }
+      <p>{{ mensaje.texto }}</p>
+      <button type="button" class="boton" (click)="titulo.focus(); aviso.set(null)">Cerrar</button>
+    </div>
+  }
+</div>

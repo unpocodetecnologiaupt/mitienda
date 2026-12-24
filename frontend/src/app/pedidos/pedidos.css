@@ -1,0 +1,61 @@
+.pedidos {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.pedido {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto 15rem 8rem;
+  gap: 8px 16px;
+  align-items: center;
+  width: 100%;
+  padding: 16px 24px;
+  text-align: left;
+}
+
+.pedido:hover {
+  border-color: var(--acento);
+}
+
+.numero,
+.importe {
+  font-weight: 800;
+}
+
+.cliente {
+  overflow-wrap: anywhere;
+}
+
+.fecha {
+  color: var(--texto-suave);
+}
+
+.estado {
+  justify-self: start;
+}
+
+.importe {
+  justify-self: end;
+}
+
+.filtros {
+  flex-wrap: wrap;
+  border-radius: 28px;
+}
+
+.esqueleto li {
+  height: 70px;
+}
+
+@media (max-width: 900px) {
+  .pedido {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cliente,
+  .fecha {
+    grid-column: 1 / -1;
+  }
+}

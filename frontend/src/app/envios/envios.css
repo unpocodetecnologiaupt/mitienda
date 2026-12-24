@@ -1,0 +1,77 @@
+section {
+  padding-bottom: 28px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.barra {
+  justify-content: space-between;
+}
+
+.barra label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjetas > li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+
+.tarjetas.esqueleto > li {
+  height: 200px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pedido {
+  color: var(--texto-suave);
+}
+
+.lineas {
+  flex: 1;
+  padding-left: 18px;
+}
+
+.boton {
+  white-space: normal;
+}
+
+.destructivo {
+  color: var(--alerta-texto);
+}
+
+.advertencia {
+  display: flex;
+  gap: 8px;
+  color: var(--alerta-texto);
+  font-weight: 700;
+}
+
+.destructivo:hover {
+  color: var(--texto);
+}
+
+.advertencia svg {
+  flex: none;
+}
