@@ -93,6 +93,8 @@ CREATE TABLE IF NOT EXISTS sucursal_productos (
     PRIMARY KEY (sucursal_id, producto_id)
 ) STRICT;
 
+-- Personal de la tienda. El Asistente la busca con buscar_personal, sin edad.
+-- edad: de 14 a 100 años. antiguedad: años en el puesto, de 0 a 80.
 CREATE TABLE IF NOT EXISTS personal (
     id INTEGER PRIMARY KEY,
     nombre TEXT NOT NULL,
