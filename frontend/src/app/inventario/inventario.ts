@@ -1,3 +1,4 @@
+import { AvisoFlotante } from '../compartido/aviso-flotante';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -48,7 +49,7 @@ function normalizar(texto: string): string {
 
 @Component({
   selector: 'app-inventario',
-  imports: [Dialogo, FormularioAjuste, FormularioProducto, ReactiveFormsModule, TarjetaProducto],
+  imports: [AvisoFlotante, Dialogo, FormularioAjuste, FormularioProducto, ReactiveFormsModule, TarjetaProducto],
   templateUrl: './inventario.html',
   styleUrl: './inventario.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

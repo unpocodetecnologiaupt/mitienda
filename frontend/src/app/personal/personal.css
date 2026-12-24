@@ -9,21 +9,3 @@
 .esqueleto li {
   height: 220px;
 }
-
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 20px;
-}
-
-.tarjeta h2 {
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.tarjeta .acciones {
-  margin-top: auto;
-}

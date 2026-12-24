@@ -1,10 +1,11 @@
 import sqlite3
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, HTTPException
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app import db, sincronizacion
+from app.comunes import IdRuta
 from app.dependencias import Conexion
 from app.routers.envios import AlDia, ConfigActual, ProveedorActual
 from app.routers.inventario import Texto
@@ -15,7 +16,6 @@ router: APIRouter = APIRouter(prefix="/api/pedidos", tags=["pedidos"])
 MAXIMO_UNIDADES: int = 1_000_000
 MAXIMO_LINEAS: int = 100
 
-PedidoId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 EstadoPedido = Literal[
     "pendiente",
     "parcialmente_enviado",
@@ -104,7 +104,7 @@ def listar_pedidos(
 
 
 @router.get("/{pedido_id}", dependencies=[AlDia])
-def obtener_pedido(conexion: Conexion, pedido_id: PedidoId) -> Pedido:
+def obtener_pedido(conexion: Conexion, pedido_id: IdRuta) -> Pedido:
     return _pedido_o_404(conexion, db.obtener_pedido(conexion, pedido_id))
 
 
@@ -123,7 +123,7 @@ def crear_pedido(conexion: Conexion, datos: PedidoNuevo) -> Pedido:
 
 @router.put("/{pedido_id}/entrega")
 def actualizar_entrega(
-    conexion: Conexion, pedido_id: PedidoId, datos: DatosEntrega
+    conexion: Conexion, pedido_id: IdRuta, datos: DatosEntrega
 ) -> Pedido:
     try:
         fila: sqlite3.Row | None = db.actualizar_entrega(
@@ -141,7 +141,7 @@ def actualizar_entrega(
 @router.post("/{pedido_id}/cancelar")
 def cancelar_pedido(
     conexion: Conexion,
-    pedido_id: PedidoId,
+    pedido_id: IdRuta,
     config: ConfigActual,
     proveedor: ProveedorActual,
 ) -> Pedido:

@@ -9,10 +9,27 @@ import {
   output,
   OutputEmitterRef,
 } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 
 import { conTexto } from '../inventario/validadores';
 import { DatosPersona, Persona } from './persona';
+
+/** La antigüedad no puede pasar de la edad menos 14: nadie empieza a trabajar antes. */
+function antiguedadCoherente(grupo: AbstractControl): ValidationErrors | null {
+  const edad: unknown = grupo.get('edad')?.value;
+  const antiguedad: unknown = grupo.get('antiguedad')?.value;
+  if (typeof edad !== 'number' || typeof antiguedad !== 'number') {
+    return null;
+  }
+  return antiguedad <= edad - 14 ? null : { antiguedadMayor: true };
+}
 
 interface CamposPersona {
   nombre: FormControl<string>;
@@ -52,7 +69,7 @@ export class FormularioPersona implements OnInit {
     antiguedad: new FormControl<number | null>(null, {
       validators: [Validators.required, Validators.min(0), Validators.max(80)],
     }),
-  });
+  }, { validators: [antiguedadCoherente] });
 
   ngOnInit(): void {
     const persona: Persona | null = this.persona();
@@ -68,7 +85,8 @@ export class FormularioPersona implements OnInit {
 
   protected invalido(campo: keyof CamposPersona): boolean {
     const control: FormControl<unknown> = this.formulario.controls[campo];
-    return control.touched && control.invalid;
+    const cruzado: boolean = campo === 'antiguedad' && this.formulario.hasError('antiguedadMayor');
+    return control.touched && (control.invalid || cruzado);
   }
 
   protected enviar(): void {

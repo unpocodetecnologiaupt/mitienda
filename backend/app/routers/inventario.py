@@ -1,10 +1,11 @@
 import sqlite3
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app import db
+from app.comunes import IdRuta, o_404
 from app.dependencias import Conexion
 
 router: APIRouter = APIRouter(prefix="/api/productos", tags=["inventario"])
@@ -23,7 +24,6 @@ Texto = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
 ]
 Cantidad = Annotated[int, Field(ge=0, le=MAXIMO)]
-ProductoId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 class ProductoNuevo(BaseModel):
@@ -72,9 +72,7 @@ class Producto(BaseModel):
 
 
 def _producto_o_404(fila: sqlite3.Row | None) -> Producto:
-    if fila is None:
-        raise HTTPException(404, "Producto no encontrado")
-    return Producto(**fila)
+    return o_404(fila, Producto, "Producto no encontrado")
 
 
 @router.get("")
@@ -90,7 +88,7 @@ def listar_productos(
 
 
 @router.get("/{producto_id}")
-def obtener_producto(conexion: Conexion, producto_id: ProductoId) -> Producto:
+def obtener_producto(conexion: Conexion, producto_id: IdRuta) -> Producto:
     return _producto_o_404(db.obtener_producto(conexion, producto_id))
 
 
@@ -104,7 +102,7 @@ def crear_producto(conexion: Conexion, datos: ProductoNuevo) -> Producto:
 
 @router.patch("/{producto_id}")
 def actualizar_producto(
-    conexion: Conexion, producto_id: ProductoId, cambios: ProductoCambios
+    conexion: Conexion, producto_id: IdRuta, cambios: ProductoCambios
 ) -> Producto:
     try:
         return _producto_o_404(
@@ -116,7 +114,7 @@ def actualizar_producto(
 
 @router.post("/{producto_id}/ajuste-stock")
 def ajustar_stock(
-    conexion: Conexion, producto_id: ProductoId, ajuste: AjusteStock
+    conexion: Conexion, producto_id: IdRuta, ajuste: AjusteStock
 ) -> Producto:
     try:
         return _producto_o_404(db.ajustar_stock(conexion, producto_id, ajuste.cantidad))

@@ -4,7 +4,7 @@
     <h1>Personal</h1>
     @if (listo) {
       <p class="resumen">
-        {{ personal().length }} {{ personal().length === 1 ? 'persona' : 'personas' }}
+        {{ lista().length }} {{ lista().length === 1 ? 'persona' : 'personas' }}
       </p>
     }
   </div>
@@ -32,14 +32,14 @@
     </div>
   }
   @case ('listo') {
-    @if (personal().length === 0) {
+    @if (lista().length === 0) {
       <div class="mensaje">
         <h2>Todavía no hay personal registrado</h2>
         <p>Registra a la primera persona con el botón «Nueva persona».</p>
       </div>
     } @else {
       <ul class="personal">
-        @for (persona of personal(); track persona.id) {
+        @for (persona of lista(); track persona.id) {
           <li class="vidrio tarjeta">
             <h2>{{ persona.nombre }}</h2>
             <p>
@@ -53,10 +53,10 @@
               {{ persona.antiguedad }} {{ persona.antiguedad === 1 ? 'año' : 'años' }}
             </p>
             <div class="acciones">
-              <button type="button" class="boton" (click)="abrir({ tipo: 'editar', persona })">
+              <button type="button" class="boton" (click)="abrir({ tipo: 'editar', item: persona })">
                 Editar<span class="solo-lector"> a {{ persona.nombre }}</span>
               </button>
-              <button type="button" class="boton peligro" (click)="abrir({ tipo: 'borrar', persona })">
+              <button type="button" class="boton peligro" (click)="abrir({ tipo: 'borrar', item: persona })">
                 Borrar<span class="solo-lector"> a {{ persona.nombre }}</span>
               </button>
             </div>
@@ -67,23 +67,11 @@
   }
 }
 
-<div class="aviso" aria-live="polite">
-  @if (aviso(); as actual) {
-    <div class="vidrio fuerte" [class.fallo]="actual.esError">
-      @if (actual.esError) {
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01" />
-        </svg>
-      }
-      <p>{{ actual.texto }}</p>
-      <button type="button" class="boton" (click)="aviso.set(null)">Cerrar</button>
-    </div>
-  }
-</div>
+<app-aviso-flotante [aviso]="aviso()" (cerrado)="aviso.set(null)" />
 
 @if (dialogo(); as abierto) {
   @if (abierto.tipo === 'borrar') {
-    <app-dialogo [titulo]="'Borrar a ' + abierto.persona.nombre" (cerrado)="cerrarDialogo()">
+    <app-dialogo [titulo]="'Borrar a ' + abierto.item.nombre" (cerrado)="cerrarDialogo()">
       <div class="formulario">
         <p>Se borra el registro de esta persona. No afecta a otras pestañas.</p>
         @if (errorDialogo(); as texto) {
@@ -95,7 +83,7 @@
             type="button"
             class="boton peligro"
             [attr.aria-disabled]="guardando()"
-            (click)="borrar(abierto.persona)"
+            (click)="borrar(abierto.item)"
           >
             {{ guardando() ? 'Borrando…' : 'Borrar' }}
           </button>
@@ -108,7 +96,7 @@
       (cerrado)="cerrarDialogo()"
     >
       <app-formulario-persona
-        [persona]="abierto.tipo === 'editar' ? abierto.persona : null"
+        [persona]="abierto.tipo === 'editar' ? abierto.item : null"
         [error]="errorDialogo()"
         [guardando]="guardando()"
         (guardar)="guardarFormulario(abierto, $event)"

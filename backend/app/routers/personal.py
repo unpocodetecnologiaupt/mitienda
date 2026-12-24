@@ -1,18 +1,25 @@
-import sqlite3
-from typing import Annotated
+from typing import Annotated, Self
 
-from fastapi import APIRouter, HTTPException, Path, Query
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app import db
+from app.comunes import IdRuta, o_404
 from app.dependencias import Conexion
 from app.routers.inventario import Texto
 
 router: APIRouter = APIRouter(prefix="/api/personal", tags=["personal"])
 
-PersonaId = Annotated[int, Path(ge=1, le=2**63 - 1)]
+NO_ENCONTRADA: str = "Persona no encontrada"
+EDAD_MINIMA: int = 14
+
 Edad = Annotated[int, Field(ge=14, le=100)]
 Antiguedad = Annotated[int, Field(ge=0, le=80)]
+
+
+def antiguedad_valida(edad: int, antiguedad: int) -> bool:
+    """Nadie empieza a trabajar antes de los 14 años: antigüedad <= edad - 14."""
+    return antiguedad <= edad - EDAD_MINIMA
 
 
 class PersonaNueva(BaseModel):
@@ -22,6 +29,12 @@ class PersonaNueva(BaseModel):
     edad: Edad
     puesto: Texto
     antiguedad: Antiguedad
+
+    @model_validator(mode="after")
+    def revisar_antiguedad(self) -> Self:
+        if not antiguedad_valida(self.edad, self.antiguedad):
+            raise ValueError("La antigüedad no puede ser mayor que la edad menos 14")
+        return self
 
 
 class PersonaCambios(BaseModel):
@@ -43,42 +56,53 @@ class Persona(BaseModel):
     antiguedad: int
 
 
-def _persona_o_404(fila: sqlite3.Row | None) -> Persona:
-    if fila is None:
-        raise HTTPException(404, "Persona no encontrada")
-    return Persona(**fila)
-
-
 @router.get("")
 def listar_personal(
     conexion: Conexion,
     busqueda: Annotated[str, Query(max_length=200)] = "",
 ) -> list[Persona]:
     return [
-        _persona_o_404(fila) for fila in db.listar_personal(conexion, busqueda.strip())
+        o_404(fila, Persona, NO_ENCONTRADA)
+        for fila in db.listar_personal(conexion, busqueda.strip())
     ]
 
 
 @router.get("/{persona_id}")
-def obtener_persona(conexion: Conexion, persona_id: PersonaId) -> Persona:
-    return _persona_o_404(db.obtener_persona(conexion, persona_id))
+def obtener_persona(conexion: Conexion, persona_id: IdRuta) -> Persona:
+    return o_404(db.obtener_persona(conexion, persona_id), Persona, NO_ENCONTRADA)
 
 
 @router.post("", status_code=201)
 def crear_persona(conexion: Conexion, datos: PersonaNueva) -> Persona:
-    return _persona_o_404(db.crear_persona(conexion, **datos.model_dump()))
+    return o_404(
+        db.crear_persona(conexion, **datos.model_dump()), Persona, NO_ENCONTRADA
+    )
 
 
 @router.patch("/{persona_id}")
 def actualizar_persona(
-    conexion: Conexion, persona_id: PersonaId, cambios: PersonaCambios
+    conexion: Conexion, persona_id: IdRuta, cambios: PersonaCambios
 ) -> Persona:
-    return _persona_o_404(
-        db.actualizar_persona(conexion, persona_id, **cambios.model_dump())
+    actual = db.obtener_persona(conexion, persona_id)
+    if actual is None:
+        raise HTTPException(404, NO_ENCONTRADA)
+    # La regla usa el valor final: un cambio de edad se compara con la antigüedad guardada.
+    edad: int = cambios.edad if cambios.edad is not None else actual["edad"]
+    antiguedad: int = (
+        cambios.antiguedad if cambios.antiguedad is not None else actual["antiguedad"]
+    )
+    if not antiguedad_valida(edad, antiguedad):
+        raise HTTPException(
+            422, "La antigüedad no puede ser mayor que la edad menos 14"
+        )
+    return o_404(
+        db.actualizar_persona(conexion, persona_id, **cambios.model_dump()),
+        Persona,
+        NO_ENCONTRADA,
     )
 
 
 @router.delete("/{persona_id}", status_code=204)
-def borrar_persona(conexion: Conexion, persona_id: PersonaId) -> None:
+def borrar_persona(conexion: Conexion, persona_id: IdRuta) -> None:
     if not db.borrar_persona(conexion, persona_id):
-        raise HTTPException(404, "Persona no encontrada")
+        raise HTTPException(404, NO_ENCONTRADA)

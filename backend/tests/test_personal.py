@@ -3,6 +3,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.ayudas import assert_ordena_por_nombre, crear_recurso
+
 URL: str = "/api/personal"
 NUEVA: dict[str, Any] = {
     "nombre": "Ana López",
@@ -13,9 +15,7 @@ NUEVA: dict[str, Any] = {
 
 
 def crear(cliente: TestClient, **cambios: Any) -> dict[str, Any]:
-    respuesta = cliente.post(URL, json=NUEVA | cambios)
-    assert respuesta.status_code == 201
-    return respuesta.json()
+    return crear_recurso(cliente, URL, NUEVA, cambios)
 
 
 def test_crear_y_obtener(cliente: TestClient) -> None:
@@ -30,10 +30,7 @@ def test_listar_base_vacia(cliente: TestClient) -> None:
 
 
 def test_listar_ordena_por_nombre(cliente: TestClient) -> None:
-    crear(cliente, nombre="Zoe")
-    crear(cliente, nombre="ana")
-    nombres = [p["nombre"] for p in cliente.get(URL).json()]
-    assert nombres == ["ana", "Zoe"]
+    assert_ordena_por_nombre(cliente, URL, NUEVA, ["Zoe", "ana"], ["ana", "Zoe"])
 
 
 @pytest.mark.parametrize("busqueda", ["cajera", "CAJERA"])
@@ -106,3 +103,40 @@ def test_editar_con_dato_invalido_da_422(
     persona = crear(cliente)
     respuesta = cliente.patch(f"{URL}/{persona['id']}", json=cambios)
     assert respuesta.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "cambios",
+    [{"edad": 16, "antiguedad": 80}, {"edad": 16, "antiguedad": 3}],
+)
+def test_crear_con_antiguedad_mayor_que_edad_menos_14_da_422(
+    cliente: TestClient, cambios: dict[str, Any]
+) -> None:
+    respuesta = cliente.post(URL, json=NUEVA | cambios)
+    assert respuesta.status_code == 422
+
+
+def test_crear_con_antiguedad_justa_da_201(cliente: TestClient) -> None:
+    persona = crear(cliente, edad=16, antiguedad=2)
+    assert (persona["edad"], persona["antiguedad"]) == (16, 2)
+
+
+def test_editar_edad_que_deja_antiguedad_mayor_da_422(cliente: TestClient) -> None:
+    persona = crear(cliente, edad=34, antiguedad=5)
+    respuesta = cliente.patch(f"{URL}/{persona['id']}", json={"edad": 16})
+    assert respuesta.status_code == 422
+
+
+def test_editar_antiguedad_mayor_que_la_edad_da_422(cliente: TestClient) -> None:
+    persona = crear(cliente, edad=34, antiguedad=5)
+    respuesta = cliente.patch(f"{URL}/{persona['id']}", json={"antiguedad": 30})
+    assert respuesta.status_code == 422
+
+
+def test_editar_edad_y_antiguedad_juntas_da_200(cliente: TestClient) -> None:
+    persona = crear(cliente, edad=34, antiguedad=5)
+    respuesta = cliente.patch(
+        f"{URL}/{persona['id']}", json={"edad": 40, "antiguedad": 20}
+    )
+    assert respuesta.status_code == 200
+    assert respuesta.json()["antiguedad"] == 20

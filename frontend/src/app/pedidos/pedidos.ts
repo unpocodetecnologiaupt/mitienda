@@ -1,3 +1,4 @@
+import { AvisoFlotante } from '../compartido/aviso-flotante';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -44,7 +45,7 @@ interface Aviso {
 
 @Component({
   selector: 'app-pedidos',
-  imports: [CancelarPedido, DetallePedido, Dialogo, EditarPedido, FormularioPedido],
+  imports: [AvisoFlotante, CancelarPedido, DetallePedido, Dialogo, EditarPedido, FormularioPedido],
   templateUrl: './pedidos.html',
   styleUrl: './pedidos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

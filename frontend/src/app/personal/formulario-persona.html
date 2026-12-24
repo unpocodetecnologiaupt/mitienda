@@ -69,7 +69,11 @@
     <span id="ayuda-antiguedad" class="ayuda">Un número entero, de 0 a 80.</span>
     <span id="error-antiguedad" class="error">
       @if (invalido('antiguedad')) {
-        Revisa la antigüedad: debe estar entre 0 y 80 años.
+        @if (formulario.hasError('antiguedadMayor')) {
+          La antigüedad no puede pasar de la edad menos 14.
+        } @else {
+          Revisa la antigüedad: debe estar entre 0 y 80 años.
+        }
       }
     </span>
   </div>
