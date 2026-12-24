@@ -1,13 +1,14 @@
 <header class="cabecera">
+  @let listo = estado() === 'listo';
   <div>
     <h1>Personal</h1>
-    @if (estado() === 'listo') {
+    @if (listo) {
       <p class="resumen">
         {{ personal().length }} {{ personal().length === 1 ? 'persona' : 'personas' }}
       </p>
     }
   </div>
-  @if (estado() === 'listo') {
+  @if (listo) {
     <button type="button" class="boton principal" (click)="abrir({ tipo: 'crear' })">
       Nueva persona
     </button>
@@ -81,48 +82,38 @@
 </div>
 
 @if (dialogo(); as abierto) {
-  @switch (abierto.tipo) {
-    @case ('crear') {
-      <app-dialogo titulo="Nueva persona" (cerrado)="cerrarDialogo()">
-        <app-formulario-persona
-          [error]="errorDialogo()"
-          [guardando]="guardando()"
-          (guardar)="crear($event)"
-          (cerrado)="cerrarDialogo()"
-        />
-      </app-dialogo>
-    }
-    @case ('editar') {
-      <app-dialogo titulo="Editar persona" (cerrado)="cerrarDialogo()">
-        <app-formulario-persona
-          [persona]="abierto.persona"
-          [error]="errorDialogo()"
-          [guardando]="guardando()"
-          (guardar)="editar(abierto.persona.id, $event)"
-          (cerrado)="cerrarDialogo()"
-        />
-      </app-dialogo>
-    }
-    @case ('borrar') {
-      <app-dialogo [titulo]="'Borrar a ' + abierto.persona.nombre" (cerrado)="cerrarDialogo()">
-        <div class="formulario">
-          <p>Se borra el registro de esta persona. No afecta a otras pestañas.</p>
-          @if (errorDialogo(); as texto) {
-            <p class="error" role="alert">{{ texto }}</p>
-          }
-          <div class="acciones">
-            <button type="button" class="boton" (click)="cerrarDialogo()">Cancelar</button>
-            <button
-              type="button"
-              class="boton peligro"
-              [attr.aria-disabled]="guardando()"
-              (click)="borrar(abierto.persona)"
-            >
-              {{ guardando() ? 'Borrando…' : 'Borrar' }}
-            </button>
-          </div>
+  @if (abierto.tipo === 'borrar') {
+    <app-dialogo [titulo]="'Borrar a ' + abierto.persona.nombre" (cerrado)="cerrarDialogo()">
+      <div class="formulario">
+        <p>Se borra el registro de esta persona. No afecta a otras pestañas.</p>
+        @if (errorDialogo(); as texto) {
+          <p class="error" role="alert">{{ texto }}</p>
+        }
+        <div class="acciones">
+          <button type="button" class="boton" (click)="cerrarDialogo()">Cancelar</button>
+          <button
+            type="button"
+            class="boton peligro"
+            [attr.aria-disabled]="guardando()"
+            (click)="borrar(abierto.persona)"
+          >
+            {{ guardando() ? 'Borrando…' : 'Borrar' }}
+          </button>
         </div>
-      </app-dialogo>
-    }
+      </div>
+    </app-dialogo>
+  } @else {
+    <app-dialogo
+      [titulo]="abierto.tipo === 'editar' ? 'Editar persona' : 'Nueva persona'"
+      (cerrado)="cerrarDialogo()"
+    >
+      <app-formulario-persona
+        [persona]="abierto.tipo === 'editar' ? abierto.persona : null"
+        [error]="errorDialogo()"
+        [guardando]="guardando()"
+        (guardar)="guardarFormulario(abierto, $event)"
+        (cerrado)="cerrarDialogo()"
+      />
+    </app-dialogo>
   }
 }

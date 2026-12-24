@@ -27,10 +27,12 @@ interface Aviso {
   esError: boolean;
 }
 
+const comparador: Intl.Collator = new Intl.Collator('es');
+
 /** Orden alfabético en español, como en la lista del API. */
 function ordenar(personal: Persona[]): Persona[] {
   return [...personal].sort(
-    (a: Persona, b: Persona): number => a.nombre.localeCompare(b.nombre, 'es') || a.id - b.id,
+    (a: Persona, b: Persona): number => comparador.compare(a.nombre, b.nombre) || a.id - b.id,
   );
 }
 
@@ -92,6 +94,15 @@ export class Personal {
     this.dialogo.set(null);
     this.errorDialogo.set(null);
     this.guardando.set(false);
+  }
+
+  /** Un solo formulario sirve para crear y editar: el diálogo abierto decide qué pasa. */
+  protected guardarFormulario(abierto: DialogoAbierto, datos: DatosPersona): void {
+    if (abierto.tipo === 'editar') {
+      this.editar(abierto.persona.id, datos);
+    } else {
+      this.crear(datos);
+    }
   }
 
   protected crear(datos: DatosPersona): void {

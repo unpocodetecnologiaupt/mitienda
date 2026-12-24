@@ -9,15 +9,9 @@ import {
   output,
   OutputEmitterRef,
 } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { conTexto } from '../inventario/validadores';
 import { DatosPersona, Persona } from './persona';
 
 interface CamposPersona {
@@ -25,12 +19,6 @@ interface CamposPersona {
   edad: FormControl<number | null>;
   puesto: FormControl<string>;
   antiguedad: FormControl<number | null>;
-}
-
-/** Un texto hecho solo de espacios no sirve. */
-function sinEspaciosSolos(control: AbstractControl): ValidationErrors | null {
-  const valor: unknown = control.value;
-  return typeof valor === 'string' && valor.trim() === '' ? { vacio: true } : null;
 }
 
 @Component({
@@ -52,14 +40,14 @@ export class FormularioPersona implements OnInit {
   protected readonly formulario: FormGroup<CamposPersona> = new FormGroup<CamposPersona>({
     nombre: new FormControl<string>('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(200), sinEspaciosSolos],
+      validators: [Validators.required, Validators.maxLength(200), conTexto],
     }),
     edad: new FormControl<number | null>(null, {
       validators: [Validators.required, Validators.min(14), Validators.max(100)],
     }),
     puesto: new FormControl<string>('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(120), sinEspaciosSolos],
+      validators: [Validators.required, Validators.maxLength(120), conTexto],
     }),
     antiguedad: new FormControl<number | null>(null, {
       validators: [Validators.required, Validators.min(0), Validators.max(80)],

@@ -96,7 +96,13 @@ def test_crear_con_datos_invalidos_da_422(
     assert respuesta.status_code == 422
 
 
-def test_editar_con_dato_invalido_da_422(cliente: TestClient) -> None:
+@pytest.mark.parametrize(
+    "cambios",
+    [{"edad": 5}, {"puesto": "   "}, {"nombre": ""}],
+)
+def test_editar_con_dato_invalido_da_422(
+    cliente: TestClient, cambios: dict[str, Any]
+) -> None:
     persona = crear(cliente)
-    respuesta = cliente.patch(f"{URL}/{persona['id']}", json={"edad": 5})
+    respuesta = cliente.patch(f"{URL}/{persona['id']}", json=cambios)
     assert respuesta.status_code == 422
